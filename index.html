@@ -1103,7 +1103,7 @@ footer.site b{color:var(--text);display:block;font-size:13.5px}
       <button type="button" class="modal-x" data-action="close-modal" data-modal="shareChoiceModal" aria-label="Tutup"><svg class="ic"><use href="#i-x"/></svg></button>
     </div>
     <div class="modal-body stack-sm">
-      <button type="button" class="reset-opt" data-action="share-score-wa"><b>💬 Teks</b><small>Rekap skor per set dikirim sebagai pesan WhatsApp.</small></button>
+      <button type="button" class="reset-opt" data-action="share-score-wa"><b>💬 Teks</b><small>Rekap skor per set sebagai pesan. Bisa pilih WhatsApp atau WA Business.</small></button>
       <button type="button" class="reset-opt" data-action="share-score-img"><b>🖼️ Gambar</b><small>Rekap skor per set dalam bentuk gambar, siap dikirim ke grup.</small></button>
     </div>
   </div>
@@ -2310,7 +2310,14 @@ footer.site b{color:var(--text);display:block;font-size:13.5px}
           scoreSetRecapWaText(s) +
           '🌐 pccdepok.my.id';
 
-        openWhatsAppSafe(null, msg);
+        // Pakai menu Bagikan HP: bisa pilih WhatsApp, WA Business, Telegram, dll.
+        if (navigator.share) {
+          navigator.share({ text: msg }).catch(function (err) {
+            if (!err || err.name !== 'AbortError') openWhatsAppSafe(null, msg);
+          });
+        } else {
+          openWhatsAppSafe(null, msg);
+        }
       };
 
       /* -------------------------------------------------------------------
