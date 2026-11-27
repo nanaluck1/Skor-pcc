@@ -1,0 +1,19 @@
+{
+  "id": "/skor/",
+  "name": "Skor PCC — Penghitung Skor Domino",
+  "short_name": "Skor PCC",
+  "description": "Penghitung skor domino ORADO 101 & PORDI 7 resmi POS CEPER COMMUNITY (PCC Depok). Bisa dipakai tanpa internet.",
+  "lang": "id",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#141416",
+  "theme_color": "#141416",
+  "categories": ["sports", "games", "utilities"],
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
