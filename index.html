@@ -836,6 +836,53 @@ footer.site b{color:var(--text);display:block;font-size:13.5px}
 .net-badge.on{background:#14532d;color:#bbf7d0}
 .install-btn{min-height:34px;padding:0 12px;font-size:12.5px}
 .appbar .brand{cursor:default}
+.set-recap{border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;margin-bottom:12px;background:#faf8f3}
+.set-recap-title{font-size:11.5px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:#6b665c;margin-bottom:6px}
+.set-recap table{width:100%;border-collapse:collapse;font-size:14px}
+.set-recap th{font-size:12px;font-weight:800;text-align:center;padding:4px;color:#6b665c;max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.set-recap th:first-child,.set-recap td:first-child{text-align:left;font-weight:700;white-space:nowrap}
+.set-recap td{padding:6px 4px;border-top:1px solid var(--line-2);text-align:center;font-variant-numeric:tabular-nums}
+.set-recap td:last-child,.set-recap th:last-child{text-align:right}
+.set-recap th.ra{color:var(--red)} .set-recap th.rb{color:var(--blue)}
+.set-recap td.ra,.set-recap td.rb{font-family:var(--display);font-weight:800;font-size:20px;color:#8a857b}
+.set-recap td.ra.w{color:var(--red)} .set-recap td.rb.w{color:var(--blue)}
+.set-recap tr.run td{color:#8a857b;font-style:italic}
+
+/* ---------- TOMBOL ANGKA SENDIRI (tanpa keyboard HP) ---------- */
+.kp-body{padding:12px;display:flex;flex-direction:column;gap:10px}
+.kp-left{display:flex;flex-direction:column;gap:10px;min-width:0}
+.kp-seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#f3efe7;padding:4px;border-radius:12px}
+.kp-seg button{border:0;background:transparent;border-radius:9px;padding:8px 6px;font-weight:800;font-size:14px;color:#45413b;display:flex;flex-direction:column;align-items:center;line-height:1.15}
+.kp-seg button small{font-size:11px;font-weight:600;opacity:.75}
+.kp-seg button.active{background:var(--red);color:#fff;box-shadow:var(--shadow-sm)}
+#scoreInputModal.team-b .kp-seg button.active{background:var(--blue)}
+#scoreInputModal.mode-p .kp-seg button.active{background:var(--orange)}
+.kp-display{font-family:var(--display);font-weight:800;font-size:68px;line-height:1;text-align:center;padding:8px 10px;border-radius:var(--r);
+  background:var(--red-50);color:var(--red);border:2px solid var(--red-100);font-variant-numeric:tabular-nums;min-height:84px;display:flex;align-items:center;justify-content:center}
+#scoreInputModal.team-b .kp-display{background:var(--blue-50);color:var(--blue);border-color:#c7d6f8}
+#scoreInputModal.mode-p .kp-display{background:var(--orange-50);color:#b84d06;border-color:#f6cfae}
+.kp-display.empty{opacity:.35}
+.kp-actions{display:grid;grid-template-columns:1fr 1.8fr;gap:8px}
+.kp-actions .btn{min-height:52px;font-size:15px;justify-content:center}
+.kp-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.kp-pad button{min-height:60px;border-radius:12px;border:1px solid var(--line);background:#faf8f3;color:var(--ink);
+  font-family:var(--display);font-weight:800;font-size:30px;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none}
+.kp-pad button:active{background:#ebe5d8;transform:scale(.97)}
+.kp-pad .kp-fn{background:#efe9de;color:#6b665c;font-size:24px}
+@media (orientation:portrait){ .kp-left{display:contents} .kp-seg{order:1} .kp-display{order:2} .kp-pad{order:3} .kp-actions{order:4} }
+/* HP mendatar: angka di kanan, tampilan & tombol simpan di kiri, semua muat satu layar */
+@media (orientation:landscape) and (max-height:620px){
+  #scoreInputModal{padding:6px}
+  #scoreInputModal .modal-panel{max-width:780px;max-height:calc(100dvh - 12px);display:flex;flex-direction:column}
+  #scoreInputModal .score-modal-head{padding:7px 14px;display:flex;align-items:baseline;gap:12px}
+  #scoreInputModal .score-modal-head h3{font-size:19px}
+  .kp-body{display:grid;grid-template-columns:1fr 1.15fr;gap:12px;padding:10px;flex:1;min-height:0}
+  .kp-left{gap:8px}
+  .kp-display{flex:1;font-size:min(72px,16dvh);min-height:0}
+  .kp-pad{grid-template-rows:repeat(4,1fr);gap:6px}
+  .kp-pad button{min-height:0;height:min(58px,calc((100dvh - 92px) / 4 - 6px));font-size:26px}
+  .kp-actions .btn{min-height:44px}
+}
 
   </style>
 </head>
@@ -981,8 +1028,9 @@ footer.site b{color:var(--text);display:block;font-size:13.5px}
 
       <div id="scoreHistoryCard" class="card card-pad" style="margin-top:12px">
         <h3 class="card-title" style="margin-bottom:10px">Riwayat Putaran</h3>
+        <div id="setRecapBox" class="set-recap hidden"></div>
         <div id="scoreHistoryList"></div>
-        <button type="button" class="btn btn-green btn-block score-share" data-action="share-score-wa"><svg class="ic"><use href="#i-chat"/></svg>Bagikan Skor ke WA</button>
+        <button type="button" class="btn btn-green btn-block score-share" data-action="share-choice"><svg class="ic"><use href="#i-chat"/></svg>Bagikan Skor ke WA</button>
       </div>
     </div>
   </section>
@@ -1040,11 +1088,23 @@ footer.site b{color:var(--text);display:block;font-size:13.5px}
     </div>
     <div class="modal-body">
       <div id="fallbackMediaPreview" class="hidden" style="border:1px solid var(--line);border-radius:12px;padding:8px;background:#faf8f3"></div>
-      <textarea id="fallbackTextContent" rows="6" readonly class="textarea mono hidden" style="font-size:12.5px"></textarea>
       <div class="row">
         <a id="fallbackExternalLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-green hidden" style="flex:1">Buka WhatsApp / Simpan</a>
-        <button type="button" id="fallbackCopyBtn" class="btn btn-dark hidden" style="flex:1;color:var(--gold)" data-action="copy-fallback-text"><svg class="ic"><use href="#i-copy"/></svg>Salin Teks</button>
       </div>
+    </div>
+  </div>
+</div>
+
+<!-- Pilihan bagikan skor -->
+<div id="shareChoiceModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="shareChoiceTitle">
+  <div class="modal-panel modal-sm">
+    <div class="modal-head">
+      <div><h3 id="shareChoiceTitle">Bagikan Skor ke WA</h3><p>Pilih bentuk rekap skor per set.</p></div>
+      <button type="button" class="modal-x" data-action="close-modal" data-modal="shareChoiceModal" aria-label="Tutup"><svg class="ic"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="modal-body stack-sm">
+      <button type="button" class="reset-opt" data-action="share-score-wa"><b>💬 Teks</b><small>Rekap skor per set dikirim sebagai pesan WhatsApp.</small></button>
+      <button type="button" class="reset-opt" data-action="share-score-img"><b>🖼️ Gambar</b><small>Rekap skor per set dalam bentuk gambar, siap dikirim ke grup.</small></button>
     </div>
   </div>
 </div>
@@ -1056,20 +1116,35 @@ footer.site b{color:var(--text);display:block;font-size:13.5px}
       <h3 id="scoreInputModalTitle">Input Skor Merah</h3>
       <p id="scoreInputModalName">Pasangan A</p>
     </div>
-    <div class="modal-body">
-      <div class="score-grid stack">
-        <div class="score-box">
-          <label for="scoreModalRoundInput">Poin ronde (balak lanjut +1)</label>
-          <input id="scoreModalRoundInput" class="input" type="number" inputmode="numeric" min="1" placeholder="0" />
-          <button type="button" class="btn btn-red btn-block" data-action="modal-save-round" data-team="A">Simpan Poin Ronde</button>
+    <div class="kp-body">
+      <div class="kp-left">
+        <div class="kp-seg" role="tablist" aria-label="Jenis poin">
+          <button type="button" id="kpModeR" class="active" data-action="kp-mode" data-mode="R">Poin Ronde<small>balak lanjut +1</small></button>
+          <button type="button" id="kpModeP" data-action="kp-mode" data-mode="P">Denda Lawan<small>balak tetap</small></button>
         </div>
-        <div class="score-box pen">
-          <label for="scoreModalPenaltyInput">Denda lawan (balak tetap)</label>
-          <input id="scoreModalPenaltyInput" class="input" type="number" inputmode="numeric" min="1" placeholder="0" />
-          <button type="button" class="btn btn-orange btn-block" data-action="modal-add-penalty" data-team="A">Tambah Denda</button>
+        <div id="kpDisplay" class="kp-display" aria-live="polite"><span id="kpValue">0</span></div>
+        <input id="scoreModalRoundInput" type="hidden" value="" />
+        <input id="scoreModalPenaltyInput" type="hidden" value="" />
+        <div class="kp-actions">
+          <button type="button" class="btn btn-soft" data-action="close-modal" data-modal="scoreInputModal">Batal</button>
+          <button type="button" class="btn btn-red" data-action="modal-save-round" data-team="A">Simpan Poin Ronde</button>
+          <button type="button" class="btn btn-orange hidden" data-action="modal-add-penalty" data-team="A">Tambah Denda</button>
         </div>
       </div>
-      <button type="button" class="btn btn-soft btn-block" data-action="close-modal" data-modal="scoreInputModal">Batal</button>
+      <div class="kp-pad" aria-label="Tombol angka">
+        <button type="button" data-action="kp-key" data-k="1">1</button>
+        <button type="button" data-action="kp-key" data-k="2">2</button>
+        <button type="button" data-action="kp-key" data-k="3">3</button>
+        <button type="button" data-action="kp-key" data-k="4">4</button>
+        <button type="button" data-action="kp-key" data-k="5">5</button>
+        <button type="button" data-action="kp-key" data-k="6">6</button>
+        <button type="button" data-action="kp-key" data-k="7">7</button>
+        <button type="button" data-action="kp-key" data-k="8">8</button>
+        <button type="button" data-action="kp-key" data-k="9">9</button>
+        <button type="button" class="kp-fn" data-action="kp-key" data-k="C" aria-label="Hapus semua">C</button>
+        <button type="button" data-action="kp-key" data-k="0">0</button>
+        <button type="button" class="kp-fn" data-action="kp-key" data-k="B" aria-label="Hapus satu angka">⌫</button>
+      </div>
     </div>
   </div>
 </div>
@@ -1185,13 +1260,16 @@ footer.site b{color:var(--text);display:block;font-size:13.5px}
         teamA: { name: 'Pasangan A', points: 0, sets: 0 },
         teamB: { name: '', points: 0, sets: 0 },
         history: [],
+        setResults: [], // rekap skor akhir tiap set: {a, b, winner, open}
         undoStack: []
       };
       let state = (function () {
         const saved = safeGet(STATE_KEY, null);
         const base = JSON.parse(JSON.stringify(DEFAULT_SCORE));
         if (!saved || typeof saved !== 'object' || !saved.score) return { score: base };
-        return { score: Object.assign(base, saved.score) };
+        const sc = Object.assign(base, saved.score);
+        if (!Array.isArray(sc.setResults)) sc.setResults = [];
+        return { score: sc };
       })();
       let pendingConfirmCallback = null;
       let nativeFullscreenActive = false;
@@ -1277,9 +1355,7 @@ footer.site b{color:var(--text);display:block;font-size:13.5px}
       function showFallbackModal(title, textContent, linkUrl, imageDataUrl) {
         document.getElementById('fallbackModalTitle').textContent = title;
         const mediaBox = document.getElementById('fallbackMediaPreview');
-        const ta = document.getElementById('fallbackTextContent');
         const link = document.getElementById('fallbackExternalLink');
-        const copyBtn = document.getElementById('fallbackCopyBtn');
 
         if (imageDataUrl) {
           mediaBox.innerHTML = '<img src="' + imageDataUrl + '" alt="Pratinjau" style="max-height:240px;margin:0 auto;border-radius:8px;object-fit:contain" />';
@@ -1289,14 +1365,6 @@ footer.site b{color:var(--text);display:block;font-size:13.5px}
           mediaBox.innerHTML = '';
         }
 
-        if (textContent) {
-          ta.value = textContent;
-          ta.classList.remove('hidden');
-          copyBtn.classList.remove('hidden');
-        } else {
-          ta.classList.add('hidden');
-          copyBtn.classList.add('hidden');
-        }
 
         if (linkUrl) {
           link.href = linkUrl;
@@ -1346,16 +1414,15 @@ footer.site b{color:var(--text);display:block;font-size:13.5px}
           ? 'https://wa.me/' + phoneWithCountry + '?text=' + encoded
           : 'https://wa.me/?text=' + encoded;
 
-        let opened = false;
+        // Langsung buka WhatsApp (tanpa jendela "Salin Teks")
         try {
-          const win = window.open(waUrl, '_blank', 'noopener,noreferrer');
-          if (win) opened = true;
+          const a = document.createElement('a');
+          a.href = waUrl; a.target = '_blank'; a.rel = 'noopener noreferrer';
+          a.style.display = 'none';
+          document.body.appendChild(a); a.click();
+          setTimeout(function () { if (a.parentNode) a.parentNode.removeChild(a); }, 500);
         } catch (e) {
-          opened = false;
-        }
-
-        if (!opened) {
-          showFallbackModal('Kirim ke WhatsApp', messageText, waUrl, null);
+          window.location.href = waUrl;
         }
       }
 
@@ -1459,6 +1526,7 @@ footer.site b{color:var(--text);display:block;font-size:13.5px}
         [nameAInput, nameBInput].forEach(fitTeamNameInput);
         document.body.classList.toggle('score-started', !!(s.history && s.history.length));
 
+        renderSetRecap();
         const histEl = document.getElementById('scoreHistoryList');
         if (!s.history || s.history.length === 0) {
           histEl.innerHTML = '<p class="empty">Belum ada poin dicatat. Ketuk angka skor untuk mulai (Balak 0).</p>';
@@ -1492,6 +1560,24 @@ footer.site b{color:var(--text);display:block;font-size:13.5px}
         }
       }
 
+      function renderSetRecap() {
+        const box = document.getElementById('setRecapBox');
+        if (!box) return;
+        const s = state.score;
+        const rc = getSetRecap();
+        if (!rc.list.length) { box.classList.add('hidden'); box.innerHTML = ''; return; }
+        const nameA = (s.teamA.name || '').trim() || 'Pasangan A';
+        const nameB = (s.teamB.name || '').trim() || 'Pasangan B';
+        let rows = rc.list.map(function (r, i) {
+          return '<tr><td>Set ' + (i + 1) + '</td><td class="ra' + (r.winner === 'A' ? ' w' : '') + '">' + r.a + '</td><td class="rb' + (r.winner === 'B' ? ' w' : '') + '">' + r.b + '</td><td>' +
+            '<span class="chip ' + (r.winner === 'A' ? 'chip-red' : 'chip-blue') + '">' + esc(r.winner === 'A' ? nameA : nameB) + '</span></td></tr>';
+        }).join('');
+        if (rc.running) rows += '<tr class="run"><td>Set ' + (rc.list.length + 1) + '</td><td class="ra">' + rc.running.a + '</td><td class="rb">' + rc.running.b + '</td><td><span class="chip chip-muted">Berjalan</span></td></tr>';
+        box.innerHTML = '<div class="set-recap-title">Rekap Skor per Set</div>' +
+          '<table><thead><tr><th></th><th class="ra">' + esc(nameA) + '</th><th class="rb">' + esc(nameB) + '</th><th>Pemenang</th></tr></thead><tbody>' + rows + '</tbody></table>';
+        box.classList.remove('hidden');
+      }
+
       /* nama pasangan otomatis mengecil agar tampil utuh (min 10px) */
       function fitTeamNameInput(inp) {
         if (!inp || !inp.clientWidth) return;
@@ -1520,10 +1606,30 @@ footer.site b{color:var(--text);display:block;font-size:13.5px}
           balak: s.balak,
           teamA: { name: s.teamA.name, points: s.teamA.points, sets: s.teamA.sets },
           teamB: { name: s.teamB.name, points: s.teamB.points, sets: s.teamB.sets },
-          history: JSON.parse(JSON.stringify(s.history))
+          history: JSON.parse(JSON.stringify(s.history)),
+          setResults: JSON.parse(JSON.stringify(s.setResults || []))
         });
         if (s.undoStack.length > 40) s.undoStack.shift();
       }
+
+      /* Rekap set: skor akhir set yang sudah dimenangkan. Selama belum lanjut ke set berikutnya,
+         skor akhir ikut angka papan saat ini; dikunci saat set baru dimulai / set di-reset. */
+      function finalizeOpenSet() {
+        const s = state.score;
+        const last = (s.setResults || [])[s.setResults.length - 1];
+        if (last && last.open) { last.a = s.teamA.points; last.b = s.teamB.points; last.open = false; }
+      }
+      function getSetRecap() {
+        const s = state.score;
+        const list = (s.setResults || []).map(function (r) {
+          return r.open ? Object.assign({}, r, { a: s.teamA.points, b: s.teamB.points }) : r;
+        });
+        const last = list[list.length - 1];
+        const running = !(last && last.open) && (s.teamA.points > 0 || s.teamB.points > 0);
+        return { list: list, running: running ? { a: s.teamA.points, b: s.teamB.points } : null };
+      }
+      window.finalizeOpenSet = finalizeOpenSet;
+      window.getSetRecap = getSetRecap;
 
       function checkSetWinner(teamKey, prevPoints) {
         const s = state.score;
@@ -1533,6 +1639,8 @@ footer.site b{color:var(--text);display:block;font-size:13.5px}
         // Set hanya dihitung saat skor MELEWATI target (bukan setiap kali poin ditambah setelahnya)
         if (teamObj.points >= s.target && (prevPoints == null || prevPoints < s.target)) {
           teamObj.sets += 1;
+          if (!Array.isArray(s.setResults)) s.setResults = [];
+          s.setResults.push({ a: s.teamA.points, b: s.teamB.points, winner: teamKey, target: s.target, open: true });
           s.history.push({
             type: teamKey,
             text: '🏆 ' + displayName + ' mencapai ' + teamObj.points + ' poin & memenangkan Set!',
@@ -1580,10 +1688,67 @@ footer.site b{color:var(--text);display:block;font-size:13.5px}
         document.getElementById('scoreModalPenaltyInput').value = '';
         bigValueArmed = '';
         roundBtn.textContent = 'Simpan Poin Ronde'; penaltyBtn.textContent = 'Tambah Denda';
-        roundBtn.className = 'btn btn-block ' + (red ? 'btn-red' : 'btn-blue');
+        roundBtn.className = 'btn ' + (red ? 'btn-red' : 'btn-blue');
+        document.getElementById('scoreInputModal').classList.toggle('team-b', !red);
+        kpSetMode('R', true);
         window.openModal('scoreInputModal');
-        setTimeout(function () { const el = document.getElementById('scoreModalRoundInput'); if (el) el.focus(); }, 60);
+        if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
       };
+
+      /* Tombol angka sendiri: keyboard HP tidak muncul sehingga papan tidak tertutup */
+      let kpMode = 'R';
+      function kpInput(m) { return document.getElementById((m || kpMode) === 'R' ? 'scoreModalRoundInput' : 'scoreModalPenaltyInput'); }
+      function kpRender() {
+        const v = kpInput().value;
+        const disp = document.getElementById('kpDisplay');
+        document.getElementById('kpValue').textContent = v || '0';
+        disp.classList.toggle('empty', !v);
+        document.getElementById('kpModeR').classList.toggle('active', kpMode === 'R');
+        document.getElementById('kpModeP').classList.toggle('active', kpMode === 'P');
+        document.getElementById('scoreInputModal').classList.toggle('mode-p', kpMode === 'P');
+        document.querySelector('[data-action="modal-save-round"]').classList.toggle('hidden', kpMode !== 'R');
+        document.querySelector('[data-action="modal-add-penalty"]').classList.toggle('hidden', kpMode !== 'P');
+      }
+      function kpSetMode(m, reset) {
+        if (!reset && m !== kpMode) {
+          // angka yang sudah diketik ikut pindah ke jenis poin yang dipilih
+          const from = kpInput(), to = kpInput(m);
+          to.value = from.value; from.value = '';
+        }
+        kpMode = m;
+        bigValueArmed = '';
+        document.querySelector('[data-action="modal-save-round"]').textContent = 'Simpan Poin Ronde';
+        document.querySelector('[data-action="modal-add-penalty"]').textContent = 'Tambah Denda';
+        kpRender();
+      }
+      function kpPress(k) {
+        const inp = kpInput();
+        let v = inp.value;
+        if (k === 'C') v = '';
+        else if (k === 'B') v = v.slice(0, -1);
+        else if (/^\d$/.test(k)) { if (v.length < 3) v = (v === '0' ? '' : v) + k; }
+        if (v !== inp.value) {
+          inp.value = v;
+          if (bigValueArmed) { bigValueArmed = ''; kpSetMode(kpMode, true); return; }
+        }
+        kpRender();
+        try { if (navigator.vibrate) navigator.vibrate(8); } catch (e) { /* abaikan */ }
+      }
+      window.kpPress = kpPress;
+      window.kpSetMode = kpSetMode;
+      // Keyboard fisik / laptop tetap bisa dipakai
+      document.addEventListener('keydown', function (e) {
+        const modal = document.getElementById('scoreInputModal');
+        if (!modal || modal.classList.contains('hidden')) return;
+        if (/^\d$/.test(e.key)) { e.preventDefault(); kpPress(e.key); }
+        else if (e.key === 'Backspace') { e.preventDefault(); kpPress('B'); }
+        else if (e.key === 'Delete') { e.preventDefault(); kpPress('C'); }
+        else if (e.key === 'Enter') {
+          e.preventDefault();
+          const btn = document.querySelector(kpMode === 'R' ? '[data-action="modal-save-round"]' : '[data-action="modal-add-penalty"]');
+          if (btn) btn.click();
+        }
+      });
 
       let bigValueArmed = '';
       function confirmBigValue(kind, val, btn, label) {
@@ -1713,6 +1878,7 @@ footer.site b{color:var(--text);display:block;font-size:13.5px}
         s.teamA = prev.teamA;
         s.teamB = prev.teamB;
         s.history = prev.history;
+        s.setResults = prev.setResults || [];
         persistState();
         renderScoreboard();
         window.notifyToast('Langkah terakhir dibatalkan (Undo).', 'dark');
@@ -1981,6 +2147,152 @@ footer.site b{color:var(--text);display:block;font-size:13.5px}
         triggerDownloadSafe(dataUrl, 'Skor-PCC-Depok-' + Date.now() + '.png', dataUrl);
       };
 
+      /* Rekap skor per set sebagai GAMBAR (dibagikan lewat menu Bagikan HP → WhatsApp) */
+      function fitCanvasText(ctx, text, maxW) {
+        let t = String(text || '');
+        if (ctx.measureText(t).width <= maxW) return t;
+        while (t.length > 1 && ctx.measureText(t + '…').width > maxW) t = t.slice(0, -1);
+        return t + '…';
+      }
+      function buildScoreRecapCanvas() {
+        const s = state.score;
+        const rc = getSetRecap();
+        const nameA = (s.teamA.name || '').trim() || 'Pasangan A';
+        const nameB = (s.teamB.name || '').trim() || 'Pasangan B';
+        const RED = '#c1121f', BLUE = '#1d4ed8', INK = '#141416', GOLD = '#f2b705', MUTED = '#a8a29e';
+        const SANS = '"Plus Jakarta Sans", Arial, sans-serif';
+        const DISP = '"Barlow Condensed", "Plus Jakarta Sans", Arial, sans-serif';
+        const rows = rc.list.slice();
+        const rowCount = rows.length + (rc.running ? 1 : 0) || 1;
+        const W = 1080, P = 48, ROW = 112;
+        const tableTop = 300, headH = 92;
+        const tableH = headH + rowCount * ROW + 16;
+        const totalTop = tableTop + tableH + 32, totalH = rows.length ? 170 : 0;
+        const H = totalTop + totalH + (rows.length ? 40 : 0) + 70;
+
+        const cv = document.createElement('canvas');
+        cv.width = W; cv.height = H;
+        const ctx = cv.getContext('2d');
+        ctx.fillStyle = '#f6f2ea'; ctx.fillRect(0, 0, W, H);
+
+        // Kepala
+        ctx.fillStyle = INK; ctx.fillRect(0, 0, W, 210);
+        drawProportionalBrandLogo(ctx, P, 40, 130, 130);
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#ffffff'; ctx.font = '800 50px ' + DISP;
+        ctx.fillText('PENGHITUNG SKOR DOMINO', 206, 108);
+        ctx.fillStyle = GOLD; ctx.font = '700 25px ' + SANS;
+        ctx.fillText('Pos Ceper Community • Sejak 2021', 206, 150);
+
+        // Info
+        ctx.fillStyle = '#6b665c'; ctx.font = '700 26px ' + SANS;
+        ctx.fillText('REKAP SKOR PER SET', P, 262);
+        ctx.textAlign = 'right'; ctx.font = '600 24px ' + SANS;
+        ctx.fillText((s.mode === 'PORDI' ? 'PORDI 7' : 'ORADO ' + s.target) + '  •  ' + getFormattedDateId(), W - P, 262);
+
+        // Tabel
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.roundRect(P, tableTop, W - P * 2, tableH, 28); ctx.fill();
+        ctx.lineWidth = 2; ctx.strokeStyle = '#e7e0d2'; ctx.stroke();
+        const cA = 420, cB = 660, xSet = P + 32, xWin = W - P - 28;
+        ctx.font = '800 28px ' + SANS; ctx.textAlign = 'center';
+        ctx.fillStyle = RED; ctx.fillText(fitCanvasText(ctx, nameA, 220), cA, tableTop + 58);
+        ctx.fillStyle = BLUE; ctx.fillText(fitCanvasText(ctx, nameB, 220), cB, tableTop + 58);
+        ctx.textAlign = 'right'; ctx.fillStyle = '#8a857b'; ctx.font = '700 24px ' + SANS;
+        ctx.fillText('Pemenang', xWin, tableTop + 58);
+
+        function rowLine(y) { ctx.strokeStyle = '#efe9de'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(P + 24, y); ctx.lineTo(W - P - 24, y); ctx.stroke(); }
+        let y = tableTop + headH;
+        rows.forEach(function (r, i) {
+          rowLine(y);
+          const mid = y + ROW / 2;
+          ctx.textAlign = 'left'; ctx.fillStyle = INK; ctx.font = '800 32px ' + SANS;
+          ctx.fillText('SET ' + (i + 1), xSet, mid + 11);
+          ctx.textAlign = 'center'; ctx.font = '800 76px ' + DISP;
+          ctx.fillStyle = r.winner === 'A' ? RED : MUTED; ctx.fillText(String(r.a), cA, mid + 27);
+          ctx.fillStyle = r.winner === 'B' ? BLUE : MUTED; ctx.fillText(String(r.b), cB, mid + 27);
+          ctx.font = '800 24px ' + SANS;
+          const wn = fitCanvasText(ctx, r.winner === 'A' ? nameA : nameB, 170);
+          const cw = ctx.measureText(wn).width + 36;
+          ctx.fillStyle = r.winner === 'A' ? RED : BLUE;
+          ctx.beginPath(); ctx.roundRect(xWin - cw, mid - 25, cw, 50, 25); ctx.fill();
+          ctx.fillStyle = '#ffffff'; ctx.textAlign = 'center'; ctx.fillText(wn, xWin - cw / 2, mid + 9);
+          y += ROW;
+        });
+        if (rc.running || !rows.length) {
+          rowLine(y);
+          const mid = y + ROW / 2;
+          ctx.textAlign = 'left'; ctx.fillStyle = '#8a857b'; ctx.font = '800 32px ' + SANS;
+          ctx.fillText('SET ' + (rows.length + 1), xSet, mid + 11);
+          ctx.textAlign = 'center'; ctx.font = '800 76px ' + DISP;
+          const run = rc.running || { a: 0, b: 0 };
+          ctx.fillStyle = '#c9c3b8'; ctx.fillText(String(run.a), cA, mid + 27); ctx.fillText(String(run.b), cB, mid + 27);
+          ctx.textAlign = 'right'; ctx.fillStyle = '#8a857b'; ctx.font = 'italic 700 24px ' + SANS;
+          ctx.fillText(rc.running ? 'Berjalan' : 'Belum mulai', xWin, mid + 9);
+        }
+
+        // Total set
+        if (rows.length) {
+          const wa = rows.filter(function (r) { return r.winner === 'A'; }).length;
+          const wb = rows.length - wa;
+          ctx.fillStyle = INK;
+          ctx.beginPath(); ctx.roundRect(P, totalTop, W - P * 2, totalH, 28); ctx.fill();
+          ctx.textAlign = 'center'; ctx.fillStyle = GOLD; ctx.font = '800 26px ' + SANS;
+          ctx.fillText('🏆  TOTAL SET', W / 2, totalTop + 50);
+          ctx.font = '800 84px ' + DISP;
+          ctx.fillStyle = '#ff6b75'; ctx.fillText(String(wa), W / 2 - 70, totalTop + 138);
+          ctx.fillStyle = '#ffffff'; ctx.fillText('–', W / 2, totalTop + 134);
+          ctx.fillStyle = '#7ea2ff'; ctx.fillText(String(wb), W / 2 + 70, totalTop + 138);
+          ctx.font = '800 28px ' + SANS;
+          ctx.textAlign = 'right'; ctx.fillStyle = '#ffffff'; ctx.fillText(fitCanvasText(ctx, nameA, 300), W / 2 - 130, totalTop + 124);
+          ctx.textAlign = 'left'; ctx.fillText(fitCanvasText(ctx, nameB, 300), W / 2 + 130, totalTop + 124);
+        }
+
+        ctx.textAlign = 'center'; ctx.fillStyle = '#8a857b'; ctx.font = '600 22px ' + SANS;
+        ctx.fillText('pccdepok.my.id', W / 2, H - 34);
+        return cv;
+      }
+
+      window.shareScoreImage = function () {
+        const cv = buildScoreRecapCanvas();
+        const fileName = 'Rekap-Skor-PCC-' + Date.now() + '.png';
+        const fallback = function () {
+          const dataUrl = cv.toDataURL('image/png');
+          triggerDownloadSafe(dataUrl, fileName, dataUrl);
+          window.notifyToast('Gambar disimpan. Kirim dari Galeri/Download ke WhatsApp.', 'success');
+        };
+        try {
+          cv.toBlob(function (blob) {
+            if (!blob) { fallback(); return; }
+            let file = null;
+            try { file = new File([blob], fileName, { type: 'image/png' }); } catch (e) { file = null; }
+            if (file && navigator.canShare && navigator.canShare({ files: [file] }) && navigator.share) {
+              navigator.share({ files: [file], title: 'Rekap Skor Domino' }).catch(function (err) {
+                if (!err || err.name !== 'AbortError') fallback();
+              });
+            } else {
+              fallback();
+            }
+          }, 'image/png');
+        } catch (e) { fallback(); }
+      };
+
+      function scoreSetRecapWaText(s) {
+        const rc = getSetRecap();
+        if (!rc.list.length && !rc.running) return '\nBelum ada skor yang dicatat.\n\n';
+        const nameA = (s.teamA.name || '').trim() || 'Pasangan A';
+        const nameB = (s.teamB.name || '').trim() || 'Pasangan B';
+        let t = '\n📊 *Rekap Skor per Set*\n';
+        rc.list.forEach(function (r, i) {
+          const w = r.winner === 'A' ? nameA : nameB;
+          t += 'Set ' + (i + 1) + ': 🔴 ' + r.a + ' – ' + r.b + ' 🔵  → ' + (r.winner === 'A' ? '🔴' : '🔵') + ' *' + w + '*' + '\n';
+        });
+        if (rc.running) t += 'Set ' + (rc.list.length + 1) + ' (berjalan): 🔴 ' + rc.running.a + ' – ' + rc.running.b + ' 🔵\n';
+        const wa = rc.list.filter(function (r) { return r.winner === 'A'; }).length;
+        const wb = rc.list.length - wa;
+        if (rc.list.length) t += '🏆 Total set: *' + nameA + ' ' + wa + ' – ' + wb + ' ' + nameB + '*\n';
+        return t + '\n';
+      }
       function scoreHistoryWaText(s) {
         const h = (s.history || []).slice(-12).reverse();
         if (!h.length) return '';
@@ -1994,14 +2306,8 @@ footer.site b{color:var(--text);display:block;font-size:13.5px}
         const modeLabel = s.mode === 'PORDI' ? 'PORDI 7 Poin' : 'ORADO Target ' + s.target;
 
         const msg =
-          '🎲 *UPDATE SKOR ' + modeLabel + '*\n' +
-          '*POS CEPER COMMUNITY (PCC Depok)*\n' +
-          '━━━━━━━━━━━━━━━━━━\n' +
-          '🔴 *' + nameA + '*: *' + s.teamA.points + ' poin* (Set: ' + s.teamA.sets + ')\n' +
-          '🔵 *' + nameB + '*: *' + s.teamB.points + ' poin* (Set: ' + s.teamB.sets + ')\n' +
-          '━━━━━━━━━━━━━━━━━━\n' +
-          '🎯 Putaran ke-' + s.roundNumber + ' | Jalan: *BALAK ' + s.balak + '*\n' +
-          scoreHistoryWaText(s) +
+          '🎲 *PENGHITUNG SKOR DOMINO*\n' +
+          scoreSetRecapWaText(s) +
           '🌐 pccdepok.my.id';
 
         openWhatsAppSafe(null, msg);
@@ -2021,6 +2327,10 @@ footer.site b{color:var(--text);display:block;font-size:13.5px}
           window.submitRoundScore(trigger.getAttribute('data-team'));
         } else if (action === 'modal-add-penalty') {
           window.submitPenaltyScore(trigger.getAttribute('data-team'));
+        } else if (action === 'kp-key') {
+          kpPress(trigger.getAttribute('data-k'));
+        } else if (action === 'kp-mode') {
+          kpSetMode(trigger.getAttribute('data-mode'));
         } else if (action === 'close-modal') {
           window.closeModal(trigger.getAttribute('data-modal'));
         } else if (action === 'execute-confirmed-action') {
@@ -2030,9 +2340,6 @@ footer.site b{color:var(--text);display:block;font-size:13.5px}
             pendingConfirmCallback = null;
             fn();
           }
-        } else if (action === 'copy-fallback-text') {
-          const txt = document.getElementById('fallbackTextContent').value;
-          copyTextSafe(txt, 'Teks berhasil disalin ke clipboard!');
         } else if (action === 'switch-score-mode') {
           const mode = trigger.getAttribute('data-mode');
           state.score.mode = mode;
@@ -2056,6 +2363,7 @@ footer.site b{color:var(--text);display:block;font-size:13.5px}
             'Poin Pasangan A & B pada set berjalan akan dikembalikan ke 0 dan giliran kembali ke BALAK 0 (jumlah SET tetap dipertahankan).',
             function () {
               pushUndoSnapshot();
+              finalizeOpenSet();
               state.score.teamA.points = 0;
               state.score.teamB.points = 0;
               state.score.roundNumber = 1;
@@ -2080,6 +2388,7 @@ footer.site b{color:var(--text);display:block;font-size:13.5px}
               state.score.teamB.points = 0;
               state.score.teamB.sets = 0;
               state.score.history = [];
+              state.score.setResults = [];
               persistState();
               renderScoreboard();
               window.notifyToast('Match di-reset ke awal. Tekan Undo bila tidak sengaja.', 'dark');
@@ -2088,6 +2397,7 @@ footer.site b{color:var(--text);display:block;font-size:13.5px}
         } else if (action === 'confirm-next-set') {
           window.closeModal('setWinnerModal');
           pushUndoSnapshot();
+          finalizeOpenSet();
           state.score.teamA.points = 0;
           state.score.teamB.points = 0;
           state.score.roundNumber = 1;
@@ -2101,7 +2411,13 @@ footer.site b{color:var(--text);display:block;font-size:13.5px}
           window.handleJumpToBalakZero();
         } else if (action === 'export-score-png') {
           window.exportScoreboardPng();
+        } else if (action === 'share-choice') {
+          window.openModal('shareChoiceModal');
+        } else if (action === 'share-score-img') {
+          window.closeModal('shareChoiceModal');
+          window.shareScoreImage();
         } else if (action === 'share-score-wa') {
+          window.closeModal('shareChoiceModal');
           window.shareScoreToWhatsApp();
         }
       }
