@@ -382,6 +382,12 @@ body.landscape-fs .domino{width:38px;height:68px}
 body.landscape-fs .pip-half{height:24px}
 body.landscape-fs #toastBanner{bottom:14px}
 body.landscape-fs #scoreHistoryCard,body.landscape-fs .tap-hint{display:none !important}
+/* Modal harus berada DI ATAS papan skor layar penuh (z-index 9999) agar Reset, konfirmasi & pemenang set bisa diketuk */
+body.landscape-fs .modal{z-index:10060}
+body.landscape-fs #scoreInputModal,body.landscape-fs #resetChoiceModal{z-index:10060}
+body.landscape-fs #setWinnerModal{z-index:10070}
+body.landscape-fs #confirmModal,body.landscape-fs #fallbackActionModal{z-index:10080}
+body.landscape-fs .vio-pill{font-size:11.5px}
 body.landscape-fs.pordi-score-mode #scoreboardArenaGrid{grid-template-columns:1fr 1fr}
 body.landscape-fs.pordi-score-mode #teamBCard{grid-column:2}
 @media (orientation:portrait){
@@ -862,6 +868,22 @@ footer.site b{color:var(--text);display:block;font-size:13.5px}
 #scoreInputModal.team-b .kp-display{background:var(--blue-50);color:var(--blue);border-color:#c7d6f8}
 #scoreInputModal.mode-p .kp-display{background:var(--orange-50);color:#b84d06;border-color:#f6cfae}
 .kp-display.empty{opacity:.35}
+.kp-display .kp-txt{font-size:.5em;letter-spacing:.5px}
+/* Pelanggaran (ORADO) */
+.vio-panel{display:flex;flex-direction:column;gap:6px;order:1}
+@media (orientation:landscape){ .kp-left>.kp-display{order:2} .kp-left>.kp-actions{order:3} }
+.vio-panel.hidden{display:none !important}
+.vio-lbl{font-size:11.5px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;color:#9a420a}
+.vio-lbl b{color:var(--ink);text-transform:none;letter-spacing:0}
+.vio-select{width:100%;font-weight:700;border-color:#f6cfae;background:#fff}
+.vio-info{font-size:12.5px;line-height:1.35;color:#5b3a1c;background:var(--orange-50);border:1px dashed #f6cfae;border-radius:10px;padding:7px 10px}
+.vio-info b{color:#9a420a}
+.vio-info .vio-eff{display:block;margin-top:3px;font-weight:700;color:var(--red-d)}
+.vio-info .vio-man{display:block;margin-top:3px;font-size:11.5px;color:#7a6a58}
+.vio-pill{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:800;color:#9a420a;background:var(--orange-50);border:1px solid #f6cfae;border-radius:999px;padding:2px 9px;line-height:1.3}
+.vio-pill.heavy{color:#fff;background:var(--red);border-color:var(--red-d)}
+.vio-pill.hidden{display:none !important}
+@media (orientation:landscape) and (max-height:560px){ .vio-info{font-size:11.5px;padding:4px 8px;max-height:19dvh;overflow-y:auto;flex:none} .vio-panel{gap:4px} .vio-select{min-height:34px;height:34px;padding-top:2px;padding-bottom:2px;font-size:13px} #scoreInputModal.mode-p .kp-display{font-size:min(52px,11dvh);padding:2px 8px} }
 .kp-actions{display:grid;grid-template-columns:1fr 1.8fr;gap:8px}
 .kp-actions .btn{min-height:52px;font-size:15px;justify-content:center}
 .kp-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
@@ -1006,6 +1028,7 @@ footer.site b{color:var(--text);display:block;font-size:13.5px}
           <div class="team-card-body">
             <div id="teamAScore" class="team-score-num" data-action="open-score-input" data-team="A" role="button" tabindex="0" aria-label="Input skor Pasangan A">0</div>
             <span id="teamARemaining" class="team-rem-pill">Sisa 101 poin</span>
+            <span id="teamAVio" class="vio-pill hidden"></span>
             <span class="lead-tag" id="teamALead"></span>
             <span class="tap-hint">Ketuk angka untuk input</span>
           </div>
@@ -1020,6 +1043,7 @@ footer.site b{color:var(--text);display:block;font-size:13.5px}
           <div class="team-card-body">
             <div id="teamBScore" class="team-score-num" data-action="open-score-input" data-team="B" role="button" tabindex="0" aria-label="Input skor Pasangan B">0</div>
             <span id="teamBRemaining" class="team-rem-pill">Sisa 101 poin</span>
+            <span id="teamBVio" class="vio-pill hidden"></span>
             <span class="lead-tag" id="teamBLead"></span>
             <span class="tap-hint">Ketuk angka untuk input</span>
           </div>
@@ -1030,7 +1054,7 @@ footer.site b{color:var(--text);display:block;font-size:13.5px}
         <h3 class="card-title" style="margin-bottom:10px">Riwayat Putaran</h3>
         <div id="setRecapBox" class="set-recap hidden"></div>
         <div id="scoreHistoryList"></div>
-        <button type="button" class="btn btn-green btn-block score-share" data-action="share-choice"><svg class="ic"><use href="#i-chat"/></svg>Bagikan Skor ke WA</button>
+        <button type="button" class="btn btn-green btn-block score-share" data-action="share-score-wa"><svg class="ic"><use href="#i-chat"/></svg>Bagikan Skor ke WA</button>
       </div>
     </div>
   </section>
@@ -1095,20 +1119,6 @@ footer.site b{color:var(--text);display:block;font-size:13.5px}
   </div>
 </div>
 
-<!-- Pilihan bagikan skor -->
-<div id="shareChoiceModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="shareChoiceTitle">
-  <div class="modal-panel modal-sm">
-    <div class="modal-head">
-      <div><h3 id="shareChoiceTitle">Bagikan Skor ke WA</h3><p>Pilih bentuk rekap skor per set.</p></div>
-      <button type="button" class="modal-x" data-action="close-modal" data-modal="shareChoiceModal" aria-label="Tutup"><svg class="ic"><use href="#i-x"/></svg></button>
-    </div>
-    <div class="modal-body stack-sm">
-      <button type="button" class="reset-opt" data-action="share-score-wa"><b>💬 Teks</b><small>Rekap skor per set sebagai pesan. Bisa pilih WhatsApp atau WA Business.</small></button>
-      <button type="button" class="reset-opt" data-action="share-score-img"><b>🖼️ Gambar</b><small>Rekap skor per set dalam bentuk gambar, siap dikirim ke grup.</small></button>
-    </div>
-  </div>
-</div>
-
 <!-- Input Skor -->
 <div id="scoreInputModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="scoreInputModalTitle">
   <div class="modal-panel">
@@ -1120,7 +1130,13 @@ footer.site b{color:var(--text);display:block;font-size:13.5px}
       <div class="kp-left">
         <div class="kp-seg" role="tablist" aria-label="Jenis poin">
           <button type="button" id="kpModeR" class="active" data-action="kp-mode" data-mode="R">Poin Ronde<small>balak lanjut +1</small></button>
-          <button type="button" id="kpModeP" data-action="kp-mode" data-mode="P">Denda Lawan<small>balak tetap</small></button>
+          <button type="button" id="kpModeP" data-action="kp-mode" data-mode="P">Pelanggaran<small id="kpModePSub">poin otomatis</small></button>
+        </div>
+        <div id="vioPanel" class="vio-panel hidden">
+          <label class="vio-lbl" for="vioType">Pelanggar: <b id="vioOffenderName">Lawan</b></label>
+          <select id="vioType" class="select select-sm vio-select" aria-label="Jenis pelanggaran"></select>
+          <select id="vioSub" class="select select-sm vio-select hidden" aria-label="Rincian pelanggaran"></select>
+          <div id="vioInfo" class="vio-info">Pilih jenis pelanggaran.</div>
         </div>
         <div id="kpDisplay" class="kp-display" aria-live="polite"><span id="kpValue">0</span></div>
         <input id="scoreModalRoundInput" type="hidden" value="" />
@@ -1128,7 +1144,7 @@ footer.site b{color:var(--text);display:block;font-size:13.5px}
         <div class="kp-actions">
           <button type="button" class="btn btn-soft" data-action="close-modal" data-modal="scoreInputModal">Batal</button>
           <button type="button" class="btn btn-red" data-action="modal-save-round" data-team="A">Simpan Poin Ronde</button>
-          <button type="button" class="btn btn-orange hidden" data-action="modal-add-penalty" data-team="A">Tambah Denda</button>
+          <button type="button" class="btn btn-orange hidden" data-action="modal-add-penalty" data-team="A">Catat Pelanggaran</button>
         </div>
       </div>
       <div class="kp-pad" aria-label="Tombol angka">
@@ -1325,6 +1341,9 @@ footer.site b{color:var(--text);display:block;font-size:13.5px}
       window.openModal = function (modalId) {
         const el = document.getElementById(modalId);
         if (!el) return;
+        // Saat fullscreen asli aktif, modal wajib berada di dalam elemen fullscreen agar terlihat & bisa diketuk
+        const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+        if (fsEl && fsEl !== document.documentElement && !fsEl.contains(el)) fsEl.appendChild(el);
         el.classList.remove('hidden');
         document.body.style.overflow = 'hidden';
       };
@@ -1426,23 +1445,6 @@ footer.site b{color:var(--text);display:block;font-size:13.5px}
         }
       }
 
-      function triggerDownloadSafe(dataUrlOrBlobUrl, fileName, previewImgDataUrl) {
-        try {
-          const a = document.createElement('a');
-          a.href = dataUrlOrBlobUrl;
-          a.download = fileName;
-          a.style.display = 'none';
-          document.body.appendChild(a);
-          a.click();
-          setTimeout(function () {
-            if (a.parentNode) a.parentNode.removeChild(a);
-          }, 350);
-          window.notifyToast('File ' + fileName + ' berhasil diunduh!', 'success');
-        } catch (err) {
-          showFallbackModal('Unduh ' + fileName, null, dataUrlOrBlobUrl, previewImgDataUrl || null);
-        }
-      }
-
       /* -------------------------------------------------------------------
        * G. PENGHITUNG SKOR ORADO 101 & PORDI 7 POIN (BALAK 0 -> 1..6 -> 0)
        *    + MODE LAYAR PENUH LANDSCAPE (body.landscape-fs)
@@ -1521,6 +1523,25 @@ footer.site b{color:var(--text);display:block;font-size:13.5px}
           el.className = 'lead-tag'; el.textContent = '';
           if (me > 0 && rem > 0 && rem <= nearTh) { el.className = 'lead-tag near'; el.textContent = 'Hampir menang'; }
           else if (me > op) { el.className = 'lead-tag on'; el.textContent = 'Unggul +' + (me - op); }
+        });
+        // status akumulasi pelanggaran ringan per set (2 ringan = 1 pelanggaran berat)
+        ['A', 'B'].forEach(function (k) {
+          const pill = document.getElementById('team' + k + 'Vio');
+          if (!pill) return;
+          if (isPordi) {
+            const y = countYellowInSet(k), r = countPordiLightInSet(k);
+            pill.classList.toggle('hidden', !y && !r);
+            pill.classList.toggle('heavy', y >= 2);
+            pill.textContent = [y ? '🟨 Kuning ' + y + 'x' + (y >= 2 ? ' = 🟥' : '') : '', r ? 'Ringan ' + r + 'x' : ''].filter(Boolean).join(' • ');
+            pill.title = 'Kartu kuning & pelanggaran ringan PORDI pada game berjalan';
+            return;
+          }
+          const c = countLightInSet(k);
+          const heavy = Math.floor(c / 2);
+          pill.classList.toggle('hidden', c === 0);
+          pill.classList.toggle('heavy', heavy > 0);
+          pill.textContent = c === 0 ? '' : '⚠ Ringan ' + c + 'x' + (heavy ? ' = ' + heavy + ' berat' : ' (1 lagi = berat)');
+          pill.title = 'Pelanggaran ringan pada set berjalan';
         });
         // ukuran nama pasangan menyesuaikan panjang
         [nameAInput, nameBInput].forEach(fitTeamNameInput);
@@ -1670,6 +1691,190 @@ footer.site b{color:var(--text);display:block;font-size:13.5px}
       window.addEventListener('resize',()=>requestAnimationFrame(fitScoreNums));
       window.addEventListener('orientationchange',()=>setTimeout(fitScoreNums,250));
       document.addEventListener('fullscreenchange',()=>setTimeout(fitScoreNums,120));
+      /* ---------------- PELANGGARAN — aturan terpisah per mode ----------------
+         ORADO 101 : panduan ORADO (VIO_ORADO)
+         PORDI 7   : Peraturan Permainan Domino PB PORDI (VIO_PORDI)
+         Poin diberikan ke tim LAWAN dari pelanggar (= pasangan yang kartunya diketuk).
+         Hitungan per set (pelanggaran ringan ORADO, kartu kuning PORDI) dihitung dari riwayat
+         (s.history) sejak penanda 'SET BARU' / 'RESET SET' terakhir, sehingga otomatis benar saat Undo.
+         effect: none | endRound (ronde/gocokan berakhir, lanjut berikutnya) | reshuffle (gocok ulang, nomor tetap) | loseSet */
+      const PEN_LABEL = 'Catat Pelanggaran';
+      const VIO_ORADO = {
+        PASS4:  { label: 'Pass Palsu (sisa batu ≥ 4)', short: 'Pass Palsu', tag: 'PASS PALSU', pts: 50, effect: 'endRound',
+                  info: '+50 poin untuk tim lawan & ronde dinyatakan berakhir (balak lanjut +1).' },
+        PASS3:  { label: 'Pass Palsu (sisa batu ≤ 3)', short: 'Pass Palsu', tag: 'KALAH SET', pts: 0, effect: 'loseSet',
+                  info: 'Tim pelanggar dinyatakan KALAH pada set ini (sanksi kalah set). Tim lawan memenangkan set.' },
+        WRONG:  { label: 'Menurunkan batu yang tidak sesuai', short: 'Batu tidak sesuai', tag: 'BATU SALAH', pts: 25, effect: 'none',
+                  note: 'Pemain mengambil kembali batu yang salah & meletakkan batu yang benar jika ada',
+                  info: '+25 poin untuk tim lawan. Pemain mengambil kembali batu yang salah dan meletakkan batu yang benar jika ada. Balak tetap.' },
+        EARLY:  { label: 'Menurunkan batu sebelum gilirannya', short: 'Turun sebelum giliran', tag: 'SBLM GILIRAN', pts: 25, effect: 'none',
+                  info: '+25 poin untuk tim lawan. Balak tetap.' },
+        TIME:   { label: 'Melewati batas waktu 30 detik', short: 'Lewat 30 detik', tag: 'WAKTU', pts: 11, effect: 'none',
+                  info: '+11 poin untuk tim lawan. Balak tetap.' },
+        LIGHT:  { label: 'Pelanggaran Ringan', short: 'Pelanggaran ringan', tag: 'RINGAN', pts: null, effect: 'none', cat: 'ringan', orLight: true,
+                  sub: ['Menyentuh batu tanpa alur / mengubah posisi batu', 'Menimbulkan suara keras / mengganggu', 'Bertanya selain giliran / selain "berapa"'], info: '' },
+        MANUAL: { label: 'Lainnya (input poin manual)', short: 'Pelanggaran lain', tag: 'PELANGGARAN', pts: null, effect: 'none',
+                  info: 'Ketik poin untuk tim lawan dengan tombol angka. Balak tetap.' }
+      };
+      const PORDI_NEXT = 'Kartu dikumpulkan & lanjut ke gocokan berikutnya; yang turun pertama di gocokan berikutnya adalah yang domi di gocokan sebelumnya';
+      const VIO_PORDI = {
+        P_PASS:  { label: 'Menyatakan passed padahal kartu masih ada', short: 'Passed palsu', tag: 'PASSED', pts: 4, effect: 'endRound', cat: 'berat', card: 'Y',
+                   note: PORDI_NEXT, info: '+4 poin untuk lawan. ' + PORDI_NEXT + '.' },
+        P_MULTI: { label: 'Menurunkan 2 kartu atau lebih sekaligus', short: 'Turun ≥2 kartu', tag: '≥2 KARTU', pts: 3, effect: 'endRound', cat: 'berat', card: 'Y',
+                   sub: ['Sengaja', 'Tidak sengaja'],
+                   note: 'Kartu dikumpulkan & digocok; yang turun pertama di gocokan berikutnya adalah yang domi di gocokan sebelumnya',
+                   info: '+3 poin untuk lawan (sengaja maupun tidak). Kartu dikumpulkan & digocok; yang turun pertama = yang domi di gocokan sebelumnya.' },
+        P_INFO:  { label: 'Informasi jumlah kartu tidak benar', short: 'Info kartu tidak benar', tag: 'INFO SALAH', pts: 2, effect: 'none', cat: 'lain',
+                   sub: ['Terkait jumlah kartu', 'Terkait jumlah kartu & domi (poin kejadian ini TIDAK SAH)'],
+                   note: 'Permainan dilanjutkan jika belum berakhir',
+                   info: '+2 poin untuk lawan; permainan dilanjutkan jika belum berakhir.' },
+        P_MIS:   { label: 'Salah turun / salah penempatan / kartu terjatuh', short: 'Salah turun/penempatan', tag: 'SALAH TURUN', pts: 1, effect: 'none', cat: 'ringan',
+                   sub: ['Salah turun', 'Salah penempatan kartu', 'Kartu terjatuh (terbuka) saat putaran berjalan', 'Kartu terjatuh (tertutup) saat putaran berjalan'],
+                   note: 'Permainan dilanjutkan', info: '+1 poin untuk lawan; permainan dilanjutkan.' },
+        P_ASK:   { label: 'Melanggar aturan bertanya', short: 'Aturan bertanya', tag: 'BERTANYA', pts: 1, effect: 'none', cat: 'ringan',
+                   sub: ['Bertanya sebelum giliran turun (tanpa wasit)', 'Bertanya tanpa angkat tangan (dengan wasit)', 'Menanyakan selain jumlah kartu'],
+                   note: 'Permainan tetap berlanjut',
+                   info: '+1 poin untuk lawan; permainan tetap berlanjut. (Dengan wasit: angkat tangan; tanpa wasit: hanya saat giliran; hanya boleh menanyakan jumlah kartu.)' },
+        P_TABLE: { label: 'Meletakkan kartu di atas meja (meja non-standar)', short: 'Kartu di atas meja', tag: 'KARTU DI MEJA', pts: 1, effect: 'none', cat: 'ringan',
+                   note: 'Permainan tetap berlanjut', info: '+1 poin untuk lawan; permainan tetap berlanjut.' },
+        P_DROP0: { label: 'Kartu terjatuh sebelum putaran berjalan', short: 'Kartu jatuh sebelum putaran', tag: 'TEGURAN', pts: 0, effect: 'reshuffle', cat: 'ringan',
+                   note: 'Digocok ulang tanpa denda poin (teguran ringan)', info: 'Tanpa denda poin — teguran ringan. Kartu digocok ulang (nomor gocokan tetap).' },
+        P_RED:   { label: 'Pelanggaran sangat berat (kartu merah)', short: 'Kartu merah', tag: 'KARTU MERAH', pts: 0, effect: 'loseSet', cat: 'sangat berat', card: 'R',
+                   sub: ['Merokok / nge-vape', 'Makan / minum saat bermain', 'Memakai alat komunikasi', 'Mengganggu jalannya pertandingan / konsentrasi lawan',
+                         'Merusak fasilitas', 'Memprovokasi lawan / wasit', 'Berkata kasar / tidak senonoh'],
+                   info: 'Sanksi KARTU MERAH: pelanggar keluar dari meja & dinyatakan kalah pada game ini. Tim lawan memenangkan game.' },
+        MANUAL:  { label: 'Lainnya (input poin manual)', short: 'Pelanggaran lain', tag: 'DENDA', pts: null, effect: 'none',
+                   info: 'Ketik poin untuk tim lawan dengan tombol angka. Permainan dilanjutkan.' }
+      };
+      const CAT_LABEL = { ringan: 'Pelanggaran Ringan', berat: 'Pelanggaran Berat', 'sangat berat': 'Pelanggaran Sangat Berat' };
+      function isPordiMode() { return state.score.mode === 'PORDI'; }
+      function vioDefs() { return isPordiMode() ? VIO_PORDI : VIO_ORADO; }
+      function vioDef(code) { return vioDefs()[code] || null; }
+      function roundWord() { return isPordiMode() ? 'Gocokan' : 'Putaran'; }
+      function teamDisplayName(k) {
+        const t = k === 'A' ? state.score.teamA : state.score.teamB;
+        return (t.name || '').trim() || (k === 'A' ? 'Pasangan A' : 'Pasangan B');
+      }
+      function vioType() { const el = document.getElementById('vioType'); return el ? el.value : ''; }
+      function vioSub() { const el = document.getElementById('vioSub'); return el && !el.classList.contains('hidden') ? el.value : ''; }
+      function vioReceiver() { return (document.querySelector('[data-action="modal-add-penalty"]').getAttribute('data-team')) || 'A'; }
+      function countVioInSet(offKey, pred) {
+        const h = state.score.history || [];
+        let c = 0;
+        for (let i = h.length - 1; i >= 0; i--) {
+          const it = h[i];
+          if (it.tag === 'SET BARU' || it.tag === 'RESET SET') break;
+          if (it.vio && it.vio.offender === offKey && pred(it.vio)) c++;
+        }
+        return c;
+      }
+      function countLightInSet(offKey) { return countVioInSet(offKey, function (v) { return v.code === 'LIGHT'; }); }
+      function countYellowInSet(offKey) { return countVioInSet(offKey, function (v) { return v.card === 'Y'; }); }
+      function countPordiLightInSet(offKey) { return countVioInSet(offKey, function (v) { return v.cat === 'ringan' && v.mode === 'PORDI'; }); }
+      window.countLightInSet = countLightInSet;
+      function vioDefaultPts(code, offKey) {
+        const d = vioDef(code);
+        if (!d) return null;
+        if (d.orLight) return (countLightInSet(offKey) + 1) % 2 === 0 ? 1 : 0;
+        return d.pts;
+      }
+      function vioPrepare(teamKey) {
+        const sel = document.getElementById('vioType');
+        const defs = vioDefs();
+        sel.innerHTML = '<option value="">— Pilih jenis pelanggaran ' + (isPordiMode() ? 'PORDI' : 'ORADO') + ' —</option>' +
+          Object.keys(defs).map(function (c) {
+            const d = defs[c];
+            const tagTxt = d.effect === 'loseSet' ? (d.card === 'R' ? ' (kartu merah)' : ' (kalah set)')
+              : d.orLight ? ' (peringatan / +1)' : d.pts ? ' (+' + d.pts + ')' : d.pts === 0 ? ' (teguran, 0)' : '';
+            return '<option value="' + c + '">' + esc(d.label + tagTxt) + '</option>';
+          }).join('');
+        sel.value = '';
+        vioFillSub();
+        document.getElementById('vioOffenderName').textContent = teamDisplayName(teamKey === 'A' ? 'B' : 'A') + ' → poin untuk ' + teamDisplayName(teamKey);
+      }
+      function vioFillSub() {
+        const d = vioDef(vioType());
+        const sub = document.getElementById('vioSub');
+        const list = d && d.sub ? d.sub : [];
+        sub.innerHTML = list.map(function (t) { return '<option value="' + esc(t) + '">' + esc(t) + '</option>'; }).join('');
+        sub.classList.toggle('hidden', !list.length);
+      }
+      function vioApplyDefault() {
+        const code = vioType();
+        const d = vioDef(code);
+        const inp = document.getElementById('scoreModalPenaltyInput');
+        const pts = vioDefaultPts(code, vioReceiver() === 'A' ? 'B' : 'A');
+        if (d && d.effect === 'loseSet') inp.value = '';
+        else if (pts != null) inp.value = String(pts);
+        else if (code === 'MANUAL') inp.value = '';
+        bigValueArmed = '';
+        document.querySelector('[data-action="modal-add-penalty"]').textContent = PEN_LABEL;
+        vioFillSub();
+        kpRender();
+      }
+      function vioRenderInfo() {
+        const box = document.getElementById('vioInfo');
+        const code = vioType();
+        const def = vioDef(code);
+        if (!def) { box.innerHTML = 'Pilih jenis pelanggaran — poin untuk tim lawan terisi otomatis (masih bisa diubah dengan tombol angka).'; return; }
+        const offKey = vioReceiver() === 'A' ? 'B' : 'A';
+        const offName = esc(teamDisplayName(offKey));
+        const recvName = esc(teamDisplayName(vioReceiver()));
+        const s = state.score;
+        let html = '';
+        if (def.orLight) {
+          const n = countLightInSet(offKey) + 1;
+          const heavy = Math.floor(n / 2);
+          html = '<b>' + offName + '</b>: pelanggaran ringan ke-<b>' + n + '</b> di set ini.' +
+            '<span class="vio-eff">' + (n % 2 === 0
+              ? '→ +1 poin untuk ' + recvName + ' • 2 ringan = akumulasi ' + heavy + ' pelanggaran berat'
+              : '→ Peringatan (0 poin)' + (heavy ? ' • akumulasi berat sejauh ini: ' + heavy : '') + ' • 1 lagi = +1 & 1 pelanggaran berat') + '</span>';
+        } else {
+          html = (def.cat && CAT_LABEL[def.cat] ? '<b>' + CAT_LABEL[def.cat] + (def.card === 'Y' ? ' • Kartu Kuning' : def.card === 'R' ? ' • Kartu Merah' : '') + '.</b> ' : '') + esc(def.info);
+          if (def.effect === 'endRound') html += '<span class="vio-eff">' + (isPordiMode() ? 'Gocokan berakhir → lanjut Gocokan ' + (s.roundNumber + 1)
+            : 'Ronde berakhir → Putaran ' + (s.roundNumber + 1) + ', Balak ' + ((s.balak + 1) % 7)) + '</span>';
+          if (def.effect === 'reshuffle') html += '<span class="vio-eff">Gocok ulang — Gocokan ' + s.roundNumber + ' diulang</span>';
+          if (def.effect === 'loseSet') html += '<span class="vio-eff">Sanksi: ' + offName + ' kalah ' + (isPordiMode() ? 'game' : 'set') + ' → ' + recvName + ' +1 SET</span>';
+          if (def.card === 'Y') {
+            const y = countYellowInSet(offKey) + 1;
+            html += '<span class="vio-eff">Kartu kuning ke-' + y + ' untuk ' + offName + (y % 2 === 0 ? ' → akumulasi 2 kuning = KARTU MERAH & kalah' : ' (2 kuning = kartu merah & kalah)') + '</span>';
+          }
+          if (code === 'P_INFO' && /TIDAK SAH/.test(vioSub())) html += '<span class="vio-eff">Poin yang didapat pada kejadian ini dinyatakan tidak sah — bila sudah tercatat, batalkan dengan Undo sebelum mencatat pelanggaran ini.</span>';
+        }
+        const def0 = vioDefaultPts(code, offKey);
+        const cur = document.getElementById('scoreModalPenaltyInput').value;
+        if (def.effect !== 'loseSet' && def0 != null && cur !== '' && Number(cur) !== def0) {
+          html += '<span class="vio-man">Disesuaikan manual (aturan: ' + (def0 ? '+' + def0 : '0') + ' poin). Tekan C lalu pilih ulang untuk kembali ke aturan.</span>';
+        }
+        box.innerHTML = html;
+      }
+      document.addEventListener('change', function (e) {
+        if (!e.target) return;
+        if (e.target.id === 'vioType') vioApplyDefault();
+        else if (e.target.id === 'vioSub') vioRenderInfo();
+      });
+
+      /* Menangkan set/game untuk teamKey karena sanksi (pass palsu ORADO ≤3, kartu merah PORDI) */
+      function awardSetBySanction(teamKey, offKey, reason, sanctionCode, snapshotTaken) {
+        const s = state.score;
+        const last = (s.setResults || [])[(s.setResults || []).length - 1];
+        if (last && last.open) { window.notifyToast('Set ini sudah selesai. Mulai set berikutnya dulu.', 'warning'); return false; }
+        if (!snapshotTaken) pushUndoSnapshot();
+        const recv = teamKey === 'A' ? s.teamA : s.teamB;
+        const recvName = teamDisplayName(teamKey), offName = teamDisplayName(offKey);
+        recv.sets += 1;
+        if (!Array.isArray(s.setResults)) s.setResults = [];
+        s.setResults.push({ a: s.teamA.points, b: s.teamB.points, winner: teamKey, target: s.target, open: true, sanction: sanctionCode });
+        s.history.push({ type: teamKey, text: '🏆 ' + recvName + ' memenangkan Set (sanksi: ' + reason + ' — ' + offName + ')', tag: 'SET ' + recv.sets });
+        persistState();
+        renderScoreboard();
+        window.closeModal('scoreInputModal');
+        document.getElementById('setWinnerMessage').textContent =
+          offName + ' dinyatakan KALAH (' + reason + '). ' + recvName + ' memenangkan SET ke-' + recv.sets + '!';
+        window.openModal('setWinnerModal');
+        return true;
+      }
+
       /* Input skor per pasangan (modal) */
       window.openScoreInputModal = function (teamKey) {
         const team = teamKey === 'A' ? state.score.teamA : state.score.teamB;
@@ -1687,7 +1892,9 @@ footer.site b{color:var(--text);display:block;font-size:13.5px}
         document.getElementById('scoreModalRoundInput').value = '';
         document.getElementById('scoreModalPenaltyInput').value = '';
         bigValueArmed = '';
-        roundBtn.textContent = 'Simpan Poin Ronde'; penaltyBtn.textContent = 'Tambah Denda';
+        roundBtn.textContent = 'Simpan Poin Ronde'; penaltyBtn.textContent = PEN_LABEL;
+        vioPrepare(teamKey);
+        document.getElementById('kpModePSub').textContent = isPordiMode() ? 'aturan PB PORDI' : 'aturan ORADO';
         roundBtn.className = 'btn ' + (red ? 'btn-red' : 'btn-blue');
         document.getElementById('scoreInputModal').classList.toggle('team-b', !red);
         kpSetMode('R', true);
@@ -1708,6 +1915,12 @@ footer.site b{color:var(--text);display:block;font-size:13.5px}
         document.getElementById('scoreInputModal').classList.toggle('mode-p', kpMode === 'P');
         document.querySelector('[data-action="modal-save-round"]').classList.toggle('hidden', kpMode !== 'R');
         document.querySelector('[data-action="modal-add-penalty"]').classList.toggle('hidden', kpMode !== 'P');
+        document.getElementById('vioPanel').classList.toggle('hidden', kpMode !== 'P');
+        if (kpMode === 'P') {
+          vioRenderInfo();
+          const vd = vioDef(vioType());
+          if (vd && vd.effect === 'loseSet') { document.getElementById('kpValue').innerHTML = '<span class="kp-txt">' + (vd.card === 'R' ? 'KARTU MERAH' : 'KALAH SET') + '</span>'; disp.classList.remove('empty'); }
+        }
       }
       function kpSetMode(m, reset) {
         if (!reset && m !== kpMode) {
@@ -1718,10 +1931,11 @@ footer.site b{color:var(--text);display:block;font-size:13.5px}
         kpMode = m;
         bigValueArmed = '';
         document.querySelector('[data-action="modal-save-round"]').textContent = 'Simpan Poin Ronde';
-        document.querySelector('[data-action="modal-add-penalty"]').textContent = 'Tambah Denda';
+        document.querySelector('[data-action="modal-add-penalty"]').textContent = PEN_LABEL;
         kpRender();
       }
       function kpPress(k) {
+        if (kpMode === 'P') { const vd = vioDef(vioType()); if (vd && vd.effect === 'loseSet') { window.notifyToast(vd.short + ' = sanksi kalah, tanpa input poin.', 'warning'); return; } }
         const inp = kpInput();
         let v = inp.value;
         if (k === 'C') v = '';
@@ -1800,37 +2014,128 @@ footer.site b{color:var(--text);display:block;font-size:13.5px}
       };
 
       window.submitPenaltyScore = function (teamKey) {
+        const code = vioType();
+        const def = vioDef(code);
         const inputEl = document.getElementById('scoreModalPenaltyInput');
-        const val = parseInt(inputEl.value, 10);
-        if (isNaN(val) || val <= 0) {
-          window.notifyToast('Masukkan nominal poin denda lebih dari 0.', 'danger');
-          inputEl.focus();
-          return;
-        }
-        const pb = document.querySelector('[data-action="modal-add-penalty"]');
-        if (!confirmBigValue('P', val, pb, 'Tambah Denda')) return;
-        pb.textContent = 'Tambah Denda';
+        if (!def) { window.notifyToast('Pilih jenis pelanggaran terlebih dahulu.', 'danger'); document.getElementById('vioType').focus(); return; }
 
         const s = state.score;
+        const pordi = isPordiMode();
+        const offKey = teamKey === 'A' ? 'B' : 'A';
+        const recv = teamKey === 'A' ? s.teamA : s.teamB;
+        const recvName = teamDisplayName(teamKey);
+        const offName = teamDisplayName(offKey);
+        const pb = document.querySelector('[data-action="modal-add-penalty"]');
+        const lastSet = (s.setResults || [])[(s.setResults || []).length - 1];
+        const setClosed = !!(lastSet && lastSet.open);
+        const sub = vioSub();
+        const label = def.label + (sub ? ' — ' + sub : '');
+        const catTxt = def.cat && CAT_LABEL[def.cat] ? ' [' + CAT_LABEL[def.cat] + (def.card === 'Y' ? ' • Kartu Kuning' : def.card === 'R' ? ' • Kartu Merah' : '') + ']' : '';
+        const meta = { code: code, offender: offKey, mode: pordi ? 'PORDI' : 'ORADO' };
+        if (def.cat) meta.cat = def.cat;
+        if (def.card) meta.card = def.card;
+        const head = 'Pelanggaran (' + roundWord() + ' ' + s.roundNumber + (pordi ? '' : ' • Balak ' + s.balak) + '): ';
+
+        /* ---- Sanksi kalah set / kartu merah ---- */
+        if (def.effect === 'loseSet') {
+          if (setClosed) { window.notifyToast('Set ini sudah selesai. Mulai set berikutnya dulu sebelum mencatat sanksi.', 'warning'); return; }
+          pushUndoSnapshot();
+          s.history.push({
+            type: teamKey === 'A' ? 'PENALTY_A' : 'PENALTY_B',
+            text: head + recvName + ' menang set — ' + offName + ' ' + label + catTxt + ' → ' + (def.card === 'R' ? 'KARTU MERAH, keluar dari meja & KALAH' : 'KALAH SET'),
+            tag: def.tag, vio: meta
+          });
+          inputEl.value = '';
+          awardSetBySanction(teamKey, offKey, def.card === 'R' ? 'Kartu merah — ' + (sub || def.short) : def.label, code, true);
+          return;
+        }
+
+        /* ---- Pelanggaran berpoin ---- */
+        const val = parseInt(inputEl.value, 10);
+        const allowZero = !!def.orLight || def.pts === 0;
+        if (isNaN(val) || val < 0 || (!allowZero && val === 0)) {
+          window.notifyToast(allowZero ? 'Masukkan poin 0 atau lebih.' : 'Masukkan nominal poin pelanggaran lebih dari 0.', 'danger');
+          return;
+        }
+        if (val > 0 && !confirmBigValue('P', val, pb, PEN_LABEL)) return;
+        pb.textContent = PEN_LABEL;
+
+        let lightInfo = null, yellowN = 0;
+        if (def.orLight) {
+          const n = countLightInSet(offKey) + 1;
+          lightInfo = { n: n, heavy: Math.floor(n / 2), makesHeavy: n % 2 === 0 };
+          meta.n = n;
+        }
+        if (def.card === 'Y') { yellowN = countYellowInSet(offKey) + 1; meta.n = yellowN; }
+        const defPts = vioDefaultPts(code, offKey);
+        if (defPts != null && val !== defPts) meta.manual = true;
+
         pushUndoSnapshot();
-
-        const teamObj = teamKey === 'A' ? s.teamA : s.teamB;
-        const displayName = (teamObj.name || '').trim() || (teamKey === 'A' ? 'Pasangan A' : 'Pasangan B');
-        const prevPoints = teamObj.points;
-
-        teamObj.points += val;
+        const prevPoints = recv.points;
+        recv.points += val;
+        let effTxt = '';
+        if (def.effect === 'endRound') effTxt = pordi ? ' • GOCOKAN BERAKHIR' : ' • RONDE BERAKHIR';
+        else if (def.effect === 'reshuffle') effTxt = ' • GOCOK ULANG';
+        else if (!pordi) effTxt = ' • Balak tetap';
+        let body;
+        if (def.orLight) {
+          body = recvName + (val > 0 ? ' +' + val + ' poin' : ' 0 poin') + ' — ' + offName + ' ' + label +
+            ' (ringan ke-' + lightInfo.n + ' di set ini' + (lightInfo.makesHeavy ? ' = akumulasi pelanggaran berat ke-' + lightInfo.heavy : ', peringatan') + ')';
+        } else {
+          body = recvName + (val > 0 ? ' +' + val + ' poin' : ' 0 poin (teguran)') + ' — ' + offName + ' ' + label + catTxt +
+            (def.card === 'Y' ? ' (kuning ke-' + yellowN + ')' : '') + (def.note ? '. ' + def.note : '');
+        }
+        body += effTxt + (meta.manual ? ' [poin disesuaikan manual]' : '') + ' (Total ' + recv.points + ')';
         s.history.push({
           type: teamKey === 'A' ? 'PENALTY_A' : 'PENALTY_B',
-          text: 'Denda Lawan (Balak ' + s.balak + ' TETAP): ' + displayName + ' +' + val + ' poin (Total ' + teamObj.points + ')',
-          tag: '+' + val + ' DENDA'
+          text: head + body,
+          tag: val > 0 ? ('+' + val + ' ' + def.tag) : (def.orLight ? 'PERINGATAN' : def.tag),
+          vio: meta
         });
+        if (def.effect === 'endRound') {
+          s.balak = (s.balak + 1) % 7;
+          s.roundNumber += 1;
+        }
 
         inputEl.value = '';
         persistState();
         renderScoreboard();
         window.closeModal('scoreInputModal');
-        window.notifyToast('+' + val + ' poin denda ditambahkan (Balak tetap).', 'dark');
-        checkSetWinner(teamKey, prevPoints);
+        let msg;
+        if (def.orLight) {
+          msg = val > 0
+            ? 'Pelanggaran ringan ke-' + lightInfo.n + ' ' + offName + ': +' + val + ' poin untuk ' + recvName + '.'
+            : 'Peringatan untuk ' + offName + ' (pelanggaran ringan ke-' + lightInfo.n + ', 0 poin).';
+          if (lightInfo.makesHeavy) msg += ' Akumulasi = ' + lightInfo.heavy + ' pelanggaran berat di set ini.';
+        } else if (val === 0) {
+          msg = 'Teguran untuk ' + offName + ' (' + def.short + ').' + (def.effect === 'reshuffle' ? ' Kartu digocok ulang.' : '');
+        } else {
+          msg = '+' + val + ' poin untuk ' + recvName + ' (' + def.short + ' oleh ' + offName + ').' +
+            (def.effect === 'endRound' ? (pordi ? ' Lanjut Gocokan ' + s.roundNumber + '.' : ' Ronde berakhir → lanjut Balak ' + s.balak + '.') : pordi ? ' Permainan dilanjutkan.' : ' Balak tetap.');
+        }
+        window.notifyToast(msg, val > 0 ? 'dark' : 'warning');
+
+        // Set dimenangkan karena poin → selesai di sini
+        const before = s.teamA.sets + s.teamB.sets;
+        if (val > 0 && !setClosed) checkSetWinner(teamKey, prevPoints);
+        const wonByPoints = s.teamA.sets + s.teamB.sets > before;
+
+        // PORDI: akumulasi 2 kartu kuning = kartu merah & kalah
+        if (def.card === 'Y' && yellowN >= 2 && yellowN % 2 === 0 && !wonByPoints && !setClosed) {
+          openConfirmDialog(
+            'Kartu Merah — ' + offName + '?',
+            offName + ' sudah menerima 2 kartu kuning di game ini (akumulasi = KARTU MERAH). Nyatakan ' + offName + ' kalah pada game ini dan berikan set ke ' + recvName + '? (Bisa dibatalkan dengan Undo.)',
+            function () {
+              pushUndoSnapshot();
+              s.history.push({
+                type: teamKey === 'A' ? 'PENALTY_A' : 'PENALTY_B',
+                text: 'Pelanggaran (' + roundWord() + ' ' + s.roundNumber + '): ' + recvName + ' menang set — ' + offName + ' akumulasi 2 kartu kuning [Kartu Merah] → KALAH',
+                tag: 'KARTU MERAH', vio: { code: 'P_RED2Y', offender: offKey, mode: 'PORDI', cat: 'berat', card: 'R' }
+              });
+              awardSetBySanction(teamKey, offKey, 'Akumulasi 2 kartu kuning = kartu merah', 'P_RED2Y', true);
+            }
+          );
+        }
       };
 
       window.handleDrawRound = function () {
@@ -1982,301 +2287,22 @@ footer.site b{color:var(--text);display:block;font-size:13.5px}
         setTimeout(fitScoreNums, 150);
       });
 
-      // Setelah layar menyala lagi: ketukan pertama mengaktifkan kembali fullscreen asli
-      document.addEventListener('pointerdown', function () {
-        if (document.body.classList.contains('landscape-fs') && !document.fullscreenElement && !fsExiting) {
-          requestNativeFullscreen();
-          requestFsWakeLock();
-        }
-      }, true);
+      // Setelah layar menyala lagi: ketukan berikutnya mengaktifkan kembali fullscreen asli.
+      // Dijalankan SETELAH aksi klik selesai (bukan saat pointerdown), agar perubahan ukuran layar
+      // tidak "menelan" klik pertama pada tombol seperti Reset / Undo.
+      document.addEventListener('click', function () {
+        if (!document.body.classList.contains('landscape-fs') || document.fullscreenElement || fsExiting) return;
+        setTimeout(function () {
+          if (document.body.classList.contains('landscape-fs') && !document.fullscreenElement && !fsExiting) {
+            requestNativeFullscreen();
+            requestFsWakeLock();
+          }
+        }, 0);
+      });
 
       /* -------------------------------------------------------------------
-       * H. EKSPOR PNG PAPAN SKOR & SHARE SKOR WHATSAPP
+       * H. SHARE SKOR WHATSAPP (TEKS RINGKASAN)
        * ------------------------------------------------------------------- */
-      function drawProportionalBrandLogo(ctx, boxX, boxY, boxW, boxH) {
-        ctx.save();
-        ctx.beginPath();
-        ctx.roundRect(boxX, boxY, boxW, boxH, 16);
-        ctx.fillStyle = '#18181b';
-        ctx.fill();
-        ctx.lineWidth = 2.5;
-        ctx.strokeStyle = '#fbbf24';
-        ctx.stroke();
-
-        let drawn = false;
-        try {
-          const imgEl = document.getElementById('brandLogoImg');
-          if (imgEl && imgEl.complete && imgEl.naturalWidth > 0) {
-            const pad = 4;
-            const availW = boxW - pad * 2;
-            const availH = boxH - pad * 2;
-            const ratio = Math.min(availW / imgEl.naturalWidth, availH / imgEl.naturalHeight);
-            const dw = imgEl.naturalWidth * ratio;
-            const dh = imgEl.naturalHeight * ratio;
-            ctx.drawImage(imgEl, boxX + (boxW - dw) / 2, boxY + (boxH - dh) / 2, dw, dh);
-            drawn = true;
-          }
-        } catch (e) {
-          drawn = false;
-        }
-
-        if (!drawn) {
-          ctx.fillStyle = '#fbbf24';
-          ctx.font = '900 22px "Plus Jakarta Sans", Arial, sans-serif';
-          ctx.textAlign = 'center';
-          ctx.fillText('PCC', boxX + boxW / 2, boxY + boxH / 2 + 8);
-        }
-        ctx.restore();
-      }
-
-      window.exportScoreboardPng = function () {
-        const s = state.score;
-        const nameA = (s.teamA.name || '').trim() || 'Pasangan A';
-        const nameB = (s.teamB.name || '').trim() || 'Pasangan B';
-
-        const canvas = document.createElement('canvas');
-        canvas.width = 960;
-        canvas.height = 680;
-        const ctx = canvas.getContext('2d');
-
-        ctx.fillStyle = '#f4f4f5';
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-        ctx.fillStyle = '#18181b';
-        ctx.fillRect(0, 0, canvas.width, 132);
-
-        drawProportionalBrandLogo(ctx, 36, 22, 88, 88);
-
-        ctx.fillStyle = '#ffffff';
-        ctx.font = '900 30px "Plus Jakarta Sans", Arial, sans-serif';
-        ctx.textAlign = 'left';
-        ctx.fillText('POS CEPER COMMUNITY', 142, 62);
-
-        ctx.fillStyle = '#fbbf24';
-        ctx.font = '700 18px "Plus Jakarta Sans", Arial, sans-serif';
-        ctx.fillText('Club Olahraga Domino • Est. 2021 • pccdepok.my.id', 142, 92);
-
-        ctx.fillStyle = '#27272a';
-        ctx.beginPath();
-        ctx.roundRect(710, 38, 214, 56, 28);
-        ctx.fill();
-        ctx.fillStyle = '#fbbf24';
-        ctx.font = '800 18px "Plus Jakarta Sans", Arial, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText((s.mode === 'PORDI' ? 'PORDI 7' : 'ORADO ' + s.target), 817, 72);
-
-        ctx.fillStyle = '#18181b';
-        ctx.beginPath();
-        ctx.roundRect(36, 156, 888, 66, 18);
-        ctx.fill();
-        ctx.fillStyle = '#fbbf24';
-        ctx.font = '800 20px "Plus Jakarta Sans", Arial, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText(
-          'PUTARAN KE-' + s.roundNumber + '   •   JALAN: BALAK ' + s.balak + '   •   NEXT: BALAK ' + ((s.balak + 1) % 7),
-          480,
-          196
-        );
-
-        // Pasangan A (Merah)
-        ctx.fillStyle = '#ffffff';
-        ctx.beginPath();
-        ctx.roundRect(36, 246, 428, 330, 24);
-        ctx.fill();
-        ctx.lineWidth = 3;
-        ctx.strokeStyle = '#fecaca';
-        ctx.stroke();
-
-        ctx.fillStyle = '#b91c1c';
-        ctx.beginPath();
-        ctx.roundRect(36, 246, 428, 68, [24, 24, 0, 0]);
-        ctx.fill();
-
-        ctx.fillStyle = '#ffffff';
-        ctx.font = '800 22px "Plus Jakarta Sans", Arial, sans-serif';
-        ctx.textAlign = 'left';
-        ctx.fillText(nameA.slice(0, 20), 60, 288);
-        ctx.textAlign = 'right';
-        ctx.fillText('SET: ' + s.teamA.sets, 440, 288);
-
-        ctx.fillStyle = '#b91c1c';
-        ctx.font = '900 112px "Plus Jakarta Sans", Arial, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText(String(s.teamA.points), 250, 445);
-
-        ctx.fillStyle = '#52525b';
-        ctx.font = '700 20px "Plus Jakarta Sans", Arial, sans-serif';
-        ctx.fillText('Sisa ' + Math.max(0, s.target - s.teamA.points) + ' poin', 250, 515);
-
-        // Pasangan B (Biru)
-        ctx.fillStyle = '#ffffff';
-        ctx.beginPath();
-        ctx.roundRect(496, 246, 428, 330, 24);
-        ctx.fill();
-        ctx.lineWidth = 3;
-        ctx.strokeStyle = '#bfdbfe';
-        ctx.stroke();
-
-        ctx.fillStyle = '#1d4ed8';
-        ctx.beginPath();
-        ctx.roundRect(496, 246, 428, 68, [24, 24, 0, 0]);
-        ctx.fill();
-
-        ctx.fillStyle = '#ffffff';
-        ctx.font = '800 22px "Plus Jakarta Sans", Arial, sans-serif';
-        ctx.textAlign = 'left';
-        ctx.fillText(nameB.slice(0, 20), 520, 288);
-        ctx.textAlign = 'right';
-        ctx.fillText('SET: ' + s.teamB.sets, 900, 288);
-
-        ctx.fillStyle = '#1d4ed8';
-        ctx.font = '900 112px "Plus Jakarta Sans", Arial, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText(String(s.teamB.points), 710, 445);
-
-        ctx.fillStyle = '#52525b';
-        ctx.font = '700 20px "Plus Jakarta Sans", Arial, sans-serif';
-        ctx.fillText('Sisa ' + Math.max(0, s.target - s.teamB.points) + ' poin', 710, 515);
-
-        ctx.fillStyle = '#71717a';
-        ctx.font = '700 17px "Plus Jakarta Sans", Arial, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText('Dicetak dari Penghitung Skor Resmi PCC Depok (' + getFormattedDateId() + ')', 480, 632);
-
-        const dataUrl = canvas.toDataURL('image/png');
-        triggerDownloadSafe(dataUrl, 'Skor-PCC-Depok-' + Date.now() + '.png', dataUrl);
-      };
-
-      /* Rekap skor per set sebagai GAMBAR (dibagikan lewat menu Bagikan HP → WhatsApp) */
-      function fitCanvasText(ctx, text, maxW) {
-        let t = String(text || '');
-        if (ctx.measureText(t).width <= maxW) return t;
-        while (t.length > 1 && ctx.measureText(t + '…').width > maxW) t = t.slice(0, -1);
-        return t + '…';
-      }
-      function buildScoreRecapCanvas() {
-        const s = state.score;
-        const rc = getSetRecap();
-        const nameA = (s.teamA.name || '').trim() || 'Pasangan A';
-        const nameB = (s.teamB.name || '').trim() || 'Pasangan B';
-        const RED = '#c1121f', BLUE = '#1d4ed8', INK = '#141416', GOLD = '#f2b705', MUTED = '#a8a29e';
-        const SANS = '"Plus Jakarta Sans", Arial, sans-serif';
-        const DISP = '"Barlow Condensed", "Plus Jakarta Sans", Arial, sans-serif';
-        const rows = rc.list.slice();
-        const rowCount = rows.length + (rc.running ? 1 : 0) || 1;
-        const W = 1080, P = 48, ROW = 112;
-        const tableTop = 300, headH = 92;
-        const tableH = headH + rowCount * ROW + 16;
-        const totalTop = tableTop + tableH + 32, totalH = rows.length ? 170 : 0;
-        const H = totalTop + totalH + (rows.length ? 40 : 0) + 70;
-
-        const cv = document.createElement('canvas');
-        cv.width = W; cv.height = H;
-        const ctx = cv.getContext('2d');
-        ctx.fillStyle = '#f6f2ea'; ctx.fillRect(0, 0, W, H);
-
-        // Kepala
-        ctx.fillStyle = INK; ctx.fillRect(0, 0, W, 210);
-        drawProportionalBrandLogo(ctx, P, 40, 130, 130);
-        ctx.textAlign = 'left';
-        ctx.fillStyle = '#ffffff'; ctx.font = '800 50px ' + DISP;
-        ctx.fillText('PENGHITUNG SKOR DOMINO', 206, 108);
-        ctx.fillStyle = GOLD; ctx.font = '700 25px ' + SANS;
-        ctx.fillText('Pos Ceper Community • Sejak 2021', 206, 150);
-
-        // Info
-        ctx.fillStyle = '#6b665c'; ctx.font = '700 26px ' + SANS;
-        ctx.fillText('REKAP SKOR PER SET', P, 262);
-        ctx.textAlign = 'right'; ctx.font = '600 24px ' + SANS;
-        ctx.fillText((s.mode === 'PORDI' ? 'PORDI 7' : 'ORADO ' + s.target) + '  •  ' + getFormattedDateId(), W - P, 262);
-
-        // Tabel
-        ctx.fillStyle = '#ffffff';
-        ctx.beginPath(); ctx.roundRect(P, tableTop, W - P * 2, tableH, 28); ctx.fill();
-        ctx.lineWidth = 2; ctx.strokeStyle = '#e7e0d2'; ctx.stroke();
-        const cA = 420, cB = 660, xSet = P + 32, xWin = W - P - 28;
-        ctx.font = '800 28px ' + SANS; ctx.textAlign = 'center';
-        ctx.fillStyle = RED; ctx.fillText(fitCanvasText(ctx, nameA, 220), cA, tableTop + 58);
-        ctx.fillStyle = BLUE; ctx.fillText(fitCanvasText(ctx, nameB, 220), cB, tableTop + 58);
-        ctx.textAlign = 'right'; ctx.fillStyle = '#8a857b'; ctx.font = '700 24px ' + SANS;
-        ctx.fillText('Pemenang', xWin, tableTop + 58);
-
-        function rowLine(y) { ctx.strokeStyle = '#efe9de'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(P + 24, y); ctx.lineTo(W - P - 24, y); ctx.stroke(); }
-        let y = tableTop + headH;
-        rows.forEach(function (r, i) {
-          rowLine(y);
-          const mid = y + ROW / 2;
-          ctx.textAlign = 'left'; ctx.fillStyle = INK; ctx.font = '800 32px ' + SANS;
-          ctx.fillText('SET ' + (i + 1), xSet, mid + 11);
-          ctx.textAlign = 'center'; ctx.font = '800 76px ' + DISP;
-          ctx.fillStyle = r.winner === 'A' ? RED : MUTED; ctx.fillText(String(r.a), cA, mid + 27);
-          ctx.fillStyle = r.winner === 'B' ? BLUE : MUTED; ctx.fillText(String(r.b), cB, mid + 27);
-          ctx.font = '800 24px ' + SANS;
-          const wn = fitCanvasText(ctx, r.winner === 'A' ? nameA : nameB, 170);
-          const cw = ctx.measureText(wn).width + 36;
-          ctx.fillStyle = r.winner === 'A' ? RED : BLUE;
-          ctx.beginPath(); ctx.roundRect(xWin - cw, mid - 25, cw, 50, 25); ctx.fill();
-          ctx.fillStyle = '#ffffff'; ctx.textAlign = 'center'; ctx.fillText(wn, xWin - cw / 2, mid + 9);
-          y += ROW;
-        });
-        if (rc.running || !rows.length) {
-          rowLine(y);
-          const mid = y + ROW / 2;
-          ctx.textAlign = 'left'; ctx.fillStyle = '#8a857b'; ctx.font = '800 32px ' + SANS;
-          ctx.fillText('SET ' + (rows.length + 1), xSet, mid + 11);
-          ctx.textAlign = 'center'; ctx.font = '800 76px ' + DISP;
-          const run = rc.running || { a: 0, b: 0 };
-          ctx.fillStyle = '#c9c3b8'; ctx.fillText(String(run.a), cA, mid + 27); ctx.fillText(String(run.b), cB, mid + 27);
-          ctx.textAlign = 'right'; ctx.fillStyle = '#8a857b'; ctx.font = 'italic 700 24px ' + SANS;
-          ctx.fillText(rc.running ? 'Berjalan' : 'Belum mulai', xWin, mid + 9);
-        }
-
-        // Total set
-        if (rows.length) {
-          const wa = rows.filter(function (r) { return r.winner === 'A'; }).length;
-          const wb = rows.length - wa;
-          ctx.fillStyle = INK;
-          ctx.beginPath(); ctx.roundRect(P, totalTop, W - P * 2, totalH, 28); ctx.fill();
-          ctx.textAlign = 'center'; ctx.fillStyle = GOLD; ctx.font = '800 26px ' + SANS;
-          ctx.fillText('🏆  TOTAL SET', W / 2, totalTop + 50);
-          ctx.font = '800 84px ' + DISP;
-          ctx.fillStyle = '#ff6b75'; ctx.fillText(String(wa), W / 2 - 70, totalTop + 138);
-          ctx.fillStyle = '#ffffff'; ctx.fillText('–', W / 2, totalTop + 134);
-          ctx.fillStyle = '#7ea2ff'; ctx.fillText(String(wb), W / 2 + 70, totalTop + 138);
-          ctx.font = '800 28px ' + SANS;
-          ctx.textAlign = 'right'; ctx.fillStyle = '#ffffff'; ctx.fillText(fitCanvasText(ctx, nameA, 300), W / 2 - 130, totalTop + 124);
-          ctx.textAlign = 'left'; ctx.fillText(fitCanvasText(ctx, nameB, 300), W / 2 + 130, totalTop + 124);
-        }
-
-        ctx.textAlign = 'center'; ctx.fillStyle = '#8a857b'; ctx.font = '600 22px ' + SANS;
-        ctx.fillText('pccdepok.my.id', W / 2, H - 34);
-        return cv;
-      }
-
-      window.shareScoreImage = function () {
-        const cv = buildScoreRecapCanvas();
-        const fileName = 'Rekap-Skor-PCC-' + Date.now() + '.png';
-        const fallback = function () {
-          const dataUrl = cv.toDataURL('image/png');
-          triggerDownloadSafe(dataUrl, fileName, dataUrl);
-          window.notifyToast('Gambar disimpan. Kirim dari Galeri/Download ke WhatsApp.', 'success');
-        };
-        try {
-          cv.toBlob(function (blob) {
-            if (!blob) { fallback(); return; }
-            let file = null;
-            try { file = new File([blob], fileName, { type: 'image/png' }); } catch (e) { file = null; }
-            if (file && navigator.canShare && navigator.canShare({ files: [file] }) && navigator.share) {
-              navigator.share({ files: [file], title: 'Rekap Skor Domino' }).catch(function (err) {
-                if (!err || err.name !== 'AbortError') fallback();
-              });
-            } else {
-              fallback();
-            }
-          }, 'image/png');
-        } catch (e) { fallback(); }
-      };
-
       function scoreSetRecapWaText(s) {
         const rc = getSetRecap();
         if (!rc.list.length && !rc.running) return '\nBelum ada skor yang dicatat.\n\n';
@@ -2293,12 +2319,6 @@ footer.site b{color:var(--text);display:block;font-size:13.5px}
         if (rc.list.length) t += '🏆 Total set: *' + nameA + ' ' + wa + ' – ' + wb + ' ' + nameB + '*\n';
         return t + '\n';
       }
-      function scoreHistoryWaText(s) {
-        const h = (s.history || []).slice(-12).reverse();
-        if (!h.length) return '';
-        return '\n📋 *Riwayat Putaran*' + ((s.history || []).length > 12 ? ' (12 terakhir)' : '') + '\n' +
-          h.map(function (it) { return '• ' + String(it.text || '').replace(/\s+/g, ' ').trim(); }).join('\n') + '\n\n';
-      }
       window.shareScoreToWhatsApp = function () {
         const s = state.score;
         const nameA = (s.teamA.name || '').trim() || 'Pasangan A';
@@ -2307,6 +2327,8 @@ footer.site b{color:var(--text);display:block;font-size:13.5px}
 
         const msg =
           '🎲 *PENGHITUNG SKOR DOMINO*\n' +
+          modeLabel + ' • ' + getFormattedDateId() + '\n' +
+          '🔴 ' + nameA + ' vs 🔵 ' + nameB + '\n' +
           scoreSetRecapWaText(s) +
           '🌐 pccdepok.my.id';
 
@@ -2362,6 +2384,7 @@ footer.site b{color:var(--text);display:block;font-size:13.5px}
         } else if (action === 'undo-score') {
           window.undoLastScoreStep();
         } else if (action === 'prompt-reset') {
+          window.closeModal('scoreInputModal');
           window.openModal('resetChoiceModal');
         } else if (action === 'prompt-reset-set') {
           window.closeModal('resetChoiceModal');
@@ -2378,7 +2401,8 @@ footer.site b{color:var(--text);display:block;font-size:13.5px}
               state.score.history.push({ type: 'DRAW', text: 'Set di-reset ke 0 poin (mulai kembali dari BALAK 0)', tag: 'RESET SET' });
               persistState();
               renderScoreboard();
-              window.notifyToast('Set di-reset (mulai Balak 0).', 'dark');
+              requestAnimationFrame(fitScoreNums);
+              window.notifyToast('Set di-reset (mulai Balak 0, pelanggaran set direset).', 'dark');
             }
           );
         } else if (action === 'prompt-reset-match') {
@@ -2396,8 +2420,10 @@ footer.site b{color:var(--text);display:block;font-size:13.5px}
               state.score.teamB.sets = 0;
               state.score.history = [];
               state.score.setResults = [];
+              window.closeModal('setWinnerModal');
               persistState();
               renderScoreboard();
+              requestAnimationFrame(fitScoreNums);
               window.notifyToast('Match di-reset ke awal. Tekan Undo bila tidak sengaja.', 'dark');
             }
           );
@@ -2416,15 +2442,7 @@ footer.site b{color:var(--text);display:block;font-size:13.5px}
           window.handleDrawRound();
         } else if (action === 'jump-balak-zero') {
           window.handleJumpToBalakZero();
-        } else if (action === 'export-score-png') {
-          window.exportScoreboardPng();
-        } else if (action === 'share-choice') {
-          window.openModal('shareChoiceModal');
-        } else if (action === 'share-score-img') {
-          window.closeModal('shareChoiceModal');
-          window.shareScoreImage();
         } else if (action === 'share-score-wa') {
-          window.closeModal('shareChoiceModal');
           window.shareScoreToWhatsApp();
         }
       }

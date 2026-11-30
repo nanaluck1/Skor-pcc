@@ -29,3 +29,12 @@ Tampilan dan aturannya sama persis dengan aslinya, tapi bisa dipakai tanpa inter
 - Skor tersimpan di HP masing-masing. Skor di aplikasi ini **terpisah** dari skor di portal utama.
 - Kalau `index.html` di folder skor diubah, naikkan juga `VERSION` di `sw.js`
   (misalnya `skor-pcc-v1` jadi `skor-pcc-v2`) supaya HP mengambil versi baru.
+
+## 4. Memperbarui aplikasi (setelah index.html diubah)
+1. Naikkan `VERSION` di `sw.js` (contoh: `skor-pcc-v7` → `skor-pcc-v8`).
+2. Upload/commit `index.html` dan `sw.js` ke branch `main`, tunggu GitHub Pages selesai (1–2 menit).
+3. Aplikasi yang sudah terpasang (PWA maupun APK PWABuilder) otomatis memuat versi baru
+   saat dibuka dengan internet. Tutup lalu buka lagi aplikasinya sekali bila tampilan belum berubah.
+4. **APK/AAB hanya perlu dibuat ulang** bila nama aplikasi, ikon, warna, atau `manifest.webmanifest` berubah.
+   Saat membuat ulang di PWABuilder, pakai **keystore lama** (`signing.keystore` + `signing-key-info.txt`)
+   dan naikkan **Version code**, supaya bisa dipasang menimpa aplikasi lama.
