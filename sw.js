@@ -1,6 +1,6 @@
 /* Service worker Skor PCC — menyimpan aplikasi di HP agar bisa dibuka tanpa internet.
    Setiap kali index.html diperbarui, naikkan angka VERSION supaya HP mengambil versi baru. */
-const VERSION = 'skor-pcc-v8';
+const VERSION = 'skor-pcc-v10';
 const APP_FILES = [
   './',
   './index.html',

@@ -278,6 +278,17 @@ input[type=number]{-moz-appearance:textfield}
 .balak-now{font-family:var(--display);font-weight:800;font-size:30px;line-height:1;letter-spacing:.3px;margin-top:6px}
 .balak-now span{color:var(--gold)}
 .balak-btns{display:flex;flex-direction:column;gap:7px;flex:none}
+/* Panel tengah disederhanakan: hanya kartu balak + "Jalan : Balak X".
+   Badge putaran/next & tombol Seri / Ke Balak 0 tetap ada di DOM (disembunyikan) agar kode lama aman. */
+.balak-legacy{display:none !important}
+#balakStatusCard{justify-content:center;padding:16px 14px}
+#balakStatusCard .balak-info{justify-content:center;gap:18px}
+#balakStatusCard .domino{width:56px;height:100px;padding:6px;border-radius:12px}
+#balakStatusCard .pip-half{height:38px}
+#balakStatusCard .pip-half span{width:8px;height:8px}
+#balakStatusCard .balak-now{margin-top:0;font-size:34px;display:flex;flex-direction:column;gap:4px;align-items:flex-start}
+#balakStatusCard .bn-label{font-family:'Plus Jakarta Sans',system-ui,sans-serif;font-size:13px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:#cfc9bd}
+#balakStatusCard .bn-val{color:var(--gold);font-size:40px;letter-spacing:.5px;white-space:nowrap}
 .team{border-radius:var(--r-lg);overflow:hidden;background:var(--card);border:2px solid var(--red-100);display:flex;flex-direction:column;box-shadow:var(--shadow-sm)}
 .team.b{border-color:#c9d6f8}
 .team-head{background:var(--red);padding:9px;display:flex;align-items:center;gap:6px}
@@ -397,8 +408,14 @@ body.landscape-fs .team-card-body{padding:4px 6px 8px;gap:4px}
 body.landscape-fs .team-rem-pill{font-size:13px;padding:3px 10px}
 body.landscape-fs .team-head{padding:6px 8px}
 body.landscape-fs .balak-now{font-size:22px}
-body.landscape-fs .domino{width:38px;height:68px}
-body.landscape-fs .pip-half{height:24px}
+body.landscape-fs #balakStatusCard{justify-content:center;gap:0}
+body.landscape-fs #balakStatusCard .balak-info{gap:clamp(14px,4vh,28px)}
+body.landscape-fs #balakStatusCard .domino{width:clamp(58px,17vh,92px);height:clamp(104px,30vh,166px);padding:clamp(6px,1.4vh,10px)}
+body.landscape-fs #balakStatusCard .pip-half{height:clamp(40px,11.5vh,64px)}
+body.landscape-fs #balakStatusCard .pip-half span{width:clamp(8px,2.2vh,13px);height:clamp(8px,2.2vh,13px)}
+body.landscape-fs #balakStatusCard .balak-now{align-items:center;text-align:center}
+body.landscape-fs #balakStatusCard .bn-val{font-size:clamp(30px,8.5vh,48px)}
+
 body.landscape-fs #toastBanner{bottom:14px}
 body.landscape-fs #scoreHistoryCard,body.landscape-fs .tap-hint{display:none !important}
 /* Modal harus berada DI ATAS papan skor layar penuh (z-index 9999) agar Reset, konfirmasi & pemenang set bisa diketuk */
@@ -1030,14 +1047,14 @@ footer.credit .credit-by::before{content:"";width:7px;height:7px;border-radius:5
           <div id="balakInfoGroup" class="balak-info">
             <div id="dominoStoneVisual" class="domino" aria-label="Visual batu domino balak"></div>
             <div style="min-width:0">
-              <div id="balakBadgeRow" class="balak-badges">
+              <div id="balakBadgeRow" class="balak-badges balak-legacy" aria-hidden="true">
                 <span id="roundBadgeLabel" class="chip" style="background:var(--gold);color:#1a1400">PUTARAN KE-1</span>
                 <span id="nextBalakLabel" class="xs" style="color:#bdb9b1;font-weight:700">Next: Balak 1</span>
               </div>
-              <p class="balak-now">Jalan: <span id="currentBalakLabel">BALAK 0</span></p>
+              <p class="balak-now"><span class="bn-label">Jalan :</span> <span id="currentBalakLabel" class="bn-val">Balak 0</span></p>
             </div>
           </div>
-          <div id="balakButtonsGroup" class="balak-btns">
+          <div id="balakButtonsGroup" class="balak-btns balak-legacy" aria-hidden="true">
             <button type="button" class="btn btn-sm btn-dark-soft" style="color:var(--gold)" data-action="draw-round">Seri (+1)</button>
             <button type="button" class="btn btn-sm btn-dark-soft" data-action="jump-balak-zero">Ke Balak 0</button>
           </div>
@@ -1546,7 +1563,8 @@ footer.credit .credit-by::before{content:"";width:7px;height:7px;border-radius:5
 
         document.getElementById('roundBadgeLabel').textContent = 'PUTARAN KE-' + s.roundNumber;
         document.getElementById('nextBalakLabel').textContent = 'Next: Balak ' + nextBVal;
-        document.getElementById('currentBalakLabel').textContent = 'BALAK ' + bVal;
+        document.getElementById('currentBalakLabel').textContent = 'Balak ' + bVal;
+        dominoBox.setAttribute('aria-label', 'Kartu balak ' + bVal + ' — jalan Balak ' + bVal);
 
         const nameAInput = document.getElementById('teamANameInput');
         const nameBInput = document.getElementById('teamBNameInput');
@@ -1754,7 +1772,7 @@ footer.credit .credit-by::before{content:"";width:7px;height:7px;border-radius:5
         PASS4:  { label: 'Pass Palsu (sisa batu ≥ 4)', short: 'Pass Palsu', tag: 'PASS PALSU', pts: 50, effect: 'endRound',
                   info: '+50 poin untuk tim lawan & ronde dinyatakan berakhir (balak lanjut +1).' },
         PASS3:  { label: 'Pass Palsu (sisa batu ≤ 3)', short: 'Pass Palsu', tag: 'KALAH SET', pts: 0, effect: 'loseSet',
-                  info: 'Tim pelanggar dinyatakan KALAH pada set ini (sanksi kalah set). Tim lawan memenangkan set.' },
+                  info: 'Tim pelanggar dinyatakan KALAH pada set ini (sanksi kalah set). Skor tim lawan langsung ditetapkan 101 (target set) & +1 SET; skor tim pelanggar tetap.' },
         WRONG:  { label: 'Menurunkan batu yang tidak sesuai', short: 'Batu tidak sesuai', tag: 'BATU SALAH', pts: 25, effect: 'none',
                   note: 'Pemain mengambil kembali batu yang salah & meletakkan batu yang benar jika ada',
                   info: '+25 poin untuk tim lawan. Pemain mengambil kembali batu yang salah dan meletakkan batu yang benar jika ada. Balak tetap.' },
@@ -1885,7 +1903,14 @@ footer.credit .credit-by::before{content:"";width:7px;height:7px;border-radius:5
           if (def.effect === 'endRound') html += '<span class="vio-eff">' + (isPordiMode() ? 'Gocokan berakhir → lanjut Gocokan ' + (s.roundNumber + 1)
             : 'Ronde berakhir → Putaran ' + (s.roundNumber + 1) + ', Balak ' + ((s.balak + 1) % 7)) + '</span>';
           if (def.effect === 'reshuffle') html += '<span class="vio-eff">Gocok ulang — Gocokan ' + s.roundNumber + ' diulang</span>';
-          if (def.effect === 'loseSet') html += '<span class="vio-eff">Sanksi: ' + offName + ' kalah ' + (isPordiMode() ? 'game' : 'set') + ' → ' + recvName + ' +1 SET</span>';
+          if (def.effect === 'loseSet') {
+            if (isPordiMode()) html += '<span class="vio-eff">Sanksi: ' + offName + ' kalah game → ' + recvName + ' +1 SET</span>';
+            else {
+              const rcv = vioReceiver() === 'A' ? s.teamA : s.teamB, off = vioReceiver() === 'A' ? s.teamB : s.teamA;
+              const win = Math.max(rcv.points, s.target);
+              html += '<span class="vio-eff">Sanksi: ' + offName + ' kalah set → skor ' + recvName + ' menjadi <b>' + win + '</b>' + (rcv.points !== win ? ' (dari ' + rcv.points + ')' : '') + ' &amp; +1 SET. Skor ' + offName + ' tetap ' + off.points + '.</span>';
+            }
+          }
           if (def.card === 'Y') {
             const y = countYellowInSet(offKey) + 1;
             html += '<span class="vio-eff">Kartu kuning ke-' + y + ' untuk ' + offName + (y % 2 === 0 ? ' → akumulasi 2 kuning = KARTU MERAH & kalah' : ' (2 kuning = kartu merah & kalah)') + '</span>';
@@ -1916,12 +1941,13 @@ footer.credit .credit-by::before{content:"";width:7px;height:7px;border-radius:5
         recv.sets += 1;
         if (!Array.isArray(s.setResults)) s.setResults = [];
         s.setResults.push({ a: s.teamA.points, b: s.teamB.points, winner: teamKey, target: s.target, open: true, sanction: sanctionCode });
-        s.history.push({ type: teamKey, text: '🏆 ' + recvName + ' memenangkan Set (sanksi: ' + reason + ' — ' + offName + ')', tag: 'SET ' + recv.sets });
+        const finalScore = s.teamA.points + '–' + s.teamB.points;
+        s.history.push({ type: teamKey, text: '🏆 ' + recvName + ' memenangkan Set dengan skor ' + finalScore + ' (sanksi: ' + reason + ' — ' + offName + ')', tag: 'SET ' + recv.sets });
         persistState();
         renderScoreboard();
         window.closeModal('scoreInputModal');
         document.getElementById('setWinnerMessage').textContent =
-          offName + ' dinyatakan KALAH (' + reason + '). ' + recvName + ' memenangkan SET ke-' + recv.sets + '!';
+          offName + ' dinyatakan KALAH (' + reason + '). ' + recvName + ' memenangkan SET ke-' + recv.sets + ' dengan skor ' + finalScore + ' (merah–biru)!';
         window.openModal('setWinnerModal');
         return true;
       }
@@ -2159,10 +2185,18 @@ footer.credit .credit-by::before{content:"";width:7px;height:7px;border-radius:5
         if (def.effect === 'loseSet') {
           if (setClosed) { window.notifyToast('Set ini sudah selesai. Mulai set berikutnya dulu sebelum mencatat sanksi.', 'warning'); return; }
           pushUndoSnapshot();
+          // ORADO: pemenang set karena sanksi langsung mencapai target set (101); skor pelanggar tidak diubah
+          let scoreTxt = '';
+          if (!pordi) {
+            const before = recv.points;
+            if (recv.points < s.target) recv.points = s.target;
+            meta.scoreBefore = before; meta.scoreAfter = recv.points;
+            scoreTxt = ' — skor ' + recvName + ' ' + before + ' → ' + recv.points + ', skor ' + offName + ' tetap ' + (teamKey === 'A' ? s.teamB : s.teamA).points;
+          }
           s.history.push({
             type: teamKey === 'A' ? 'PENALTY_A' : 'PENALTY_B',
-            text: head + recvName + ' menang set — ' + offName + ' ' + label + catTxt + ' → ' + (def.card === 'R' ? 'KARTU MERAH, keluar dari meja & KALAH' : 'KALAH SET'),
-            tag: def.tag, vio: meta
+            text: head + recvName + ' menang set' + scoreTxt + ' — ' + offName + ' ' + label + catTxt + ' → ' + (def.card === 'R' ? 'KARTU MERAH, keluar dari meja & KALAH' : 'KALAH SET'),
+            tag: pordi ? def.tag : 'KALAH SET → ' + recv.points, vio: meta
           });
           inputEl.value = '';
           awardSetBySanction(teamKey, offKey, def.card === 'R' ? 'Kartu merah — ' + (sub || def.short) : def.label, code, true);
@@ -2430,7 +2464,8 @@ footer.credit .credit-by::before{content:"";width:7px;height:7px;border-radius:5
         let t = '\n📊 *Rekap Skor per Set*\n';
         rc.list.forEach(function (r, i) {
           const w = r.winner === 'A' ? nameA : nameB;
-          t += 'Set ' + (i + 1) + ': 🔴 ' + r.a + ' – ' + r.b + ' 🔵  → ' + (r.winner === 'A' ? '🔴' : '🔵') + ' *' + w + '*' + '\n';
+          const sanksi = r.sanction === 'PASS3' ? ' _(lawan kalah set: Pass Palsu)_' : (r.sanction === 'P_RED' || r.sanction === 'P_RED2Y') ? ' _(lawan kartu merah)_' : '';
+          t += 'Set ' + (i + 1) + ': 🔴 ' + r.a + ' – ' + r.b + ' 🔵  → ' + (r.winner === 'A' ? '🔴' : '🔵') + ' *' + w + '*' + sanksi + '\n';
         });
         if (rc.running) t += 'Set ' + (rc.list.length + 1) + ' (berjalan): 🔴 ' + rc.running.a + ' – ' + rc.running.b + ' 🔵\n';
         const wa = rc.list.filter(function (r) { return r.winner === 'A'; }).length;
