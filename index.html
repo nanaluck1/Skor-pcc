@@ -6,6 +6,7 @@
   <title>Skor PCC — Penghitung Skor Domino ORADO 101 &amp; PORDI 7</title>
   <meta name="description" content="Penghitung skor domino resmi POS CEPER COMMUNITY (PCC Depok). Bisa dipakai tanpa internet." />
   <meta name="theme-color" content="#141416" />
+  <meta name="author" content="Nana" />
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/png" href="icon-192.png" />
   <link rel="apple-touch-icon" href="icon-192.png" />
@@ -284,6 +285,24 @@ input[type=number]{-moz-appearance:textfield}
 .team-name{flex:1;min-width:0;background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.22);color:#fff;border-radius:9px;padding:8px 9px;font-weight:800;font-size:14px;min-height:38px}
 .team-name::placeholder{color:rgba(255,255,255,.7)}
 .team-name:focus{outline:none;border-color:#fff;background:rgba(0,0,0,.32)}
+/* Nama pasangan = tombol pembuka pop-up edit (ikon pensil emas) */
+.team-name[readonly]{cursor:pointer;padding-right:30px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffd866' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 20h9'/%3E%3Cpath d='M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 8px center;background-size:15px 15px;
+  -webkit-user-select:none;user-select:none;caret-color:transparent;transition:background-color .15s,border-color .15s}
+.team-name[readonly]:hover{border-color:var(--gold-l);background-color:rgba(0,0,0,.34)}
+.team-name[readonly]:active{background-color:rgba(0,0,0,.42);transform:scale(.99)}
+.team-name[readonly]:focus-visible{outline:2px solid var(--gold-l);outline-offset:1px}
+@media (max-width:480px){ .team-name[readonly]{padding-right:6px;background-image:none;border-style:dashed;border-color:rgba(255,216,102,.75)} }
+.tn-field{display:flex;flex-direction:column;gap:6px}
+.tn-field label{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:800;color:#45413b}
+.tn-dot{width:12px;height:12px;border-radius:50%;flex:none;background:var(--red)}
+.tn-dot.b{background:var(--blue)}
+.tn-field .input{font-weight:800}
+#tnInputA:focus{border-color:var(--red)}
+#tnInputB:focus{border-color:var(--blue);box-shadow:0 0 0 4px rgba(29,78,216,.12)}
+.tn-note{font-size:12px;color:var(--muted);line-height:1.4}
+.tn-actions{display:grid;grid-template-columns:1fr 1.6fr;gap:8px}
+.tn-actions .btn{min-height:48px;justify-content:center}
+@media (orientation:landscape) and (max-height:560px){ #teamNameModal .modal-body{gap:10px;padding:12px} #teamNameModal .tn-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px} }
 .team-sets{flex:none;text-align:center;background:rgba(0,0,0,.3);border-radius:9px;padding:4px 8px;color:#fff;min-width:42px}
 .team-sets small{display:block;font-size:9px;font-weight:800;letter-spacing:1px;opacity:.8;line-height:1}
 .team-sets b{display:block;font-family:var(--display);font-size:20px;line-height:1.05}
@@ -835,6 +854,11 @@ td.sc-col{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
 footer.site{max-width:1080px;margin:10px auto 0;padding:24px 14px 30px;text-align:center;color:var(--muted);font-size:12.5px}
 footer.site img{width:54px;height:54px;object-fit:contain;margin:0 auto 8px}
 footer.site b{color:var(--text);display:block;font-size:13.5px}
+footer.credit{display:flex;flex-direction:column;align-items:center;gap:3px;padding:18px 14px 22px}
+footer.credit .credit-by{margin-top:6px;display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;color:#6b665c;
+  background:#fff;border:1px solid var(--line);border-radius:999px;padding:4px 12px}
+footer.credit .credit-by strong{color:var(--red-d);font-weight:800}
+footer.credit .credit-by::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--gold)}
 
 @media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}}
 /* ---------- TAMBAHAN VERSI OFFLINE ---------- */
@@ -1022,7 +1046,7 @@ footer.site b{color:var(--text);display:block;font-size:13.5px}
         <!-- Pasangan A (Merah) -->
         <div id="teamACard" class="team a">
           <div class="team-head team-card-header">
-            <input id="teamANameInput" class="team-name" type="text" value="Pasangan A" placeholder="Pasangan A" aria-label="Nama Pasangan A" data-action="update-team-name" data-team="A" maxlength="40" />
+            <input id="teamANameInput" class="team-name" type="text" value="Pasangan A" placeholder="Pasangan A" aria-label="Ubah nama Pasangan A" title="Ketuk untuk mengubah nama pasangan" data-action="edit-team-names" data-team="A" maxlength="40" readonly inputmode="none" autocomplete="off" />
             <div class="team-sets"><small>SET</small><b id="teamASets">0</b></div>
           </div>
           <div class="team-card-body">
@@ -1037,7 +1061,7 @@ footer.site b{color:var(--text);display:block;font-size:13.5px}
         <!-- Pasangan B (Biru — warna meja ORADO) -->
         <div id="teamBCard" class="team b">
           <div class="team-head team-card-header">
-            <input id="teamBNameInput" class="team-name" type="text" value="" placeholder="Pasangan B" aria-label="Nama Pasangan B" data-action="update-team-name" data-team="B" maxlength="40" />
+            <input id="teamBNameInput" class="team-name" type="text" value="" placeholder="Pasangan B" aria-label="Ubah nama Pasangan B" title="Ketuk untuk mengubah nama pasangan" data-action="edit-team-names" data-team="B" maxlength="40" readonly inputmode="none" autocomplete="off" />
             <div class="team-sets"><small>SET</small><b id="teamBSets">0</b></div>
           </div>
           <div class="team-card-body">
@@ -1059,6 +1083,12 @@ footer.site b{color:var(--text);display:block;font-size:13.5px}
     </div>
   </section>
 </main>
+
+<footer class="site credit">
+  <b>Skor PCC</b>
+  <span>Penghitung Skor Domino ORADO 101 &amp; PORDI 7 • Pos Ceper Community</span>
+  <span class="credit-by">Dibuat oleh <strong>Nana</strong> • © <span id="creditYear">2026</span></span>
+</footer>
 
 <!-- Pilihan reset skor -->
 <div id="resetChoiceModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="resetChoiceTitle">
@@ -1116,6 +1146,27 @@ footer.site b{color:var(--text);display:block;font-size:13.5px}
         <a id="fallbackExternalLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-green hidden" style="flex:1">Buka WhatsApp / Simpan</a>
       </div>
     </div>
+  </div>
+</div>
+
+<!-- Edit Nama Pasangan -->
+<div id="teamNameModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="teamNameModalTitle">
+  <div class="modal-panel modal-sm">
+    <div class="modal-head">
+      <div><h3 id="teamNameModalTitle">Nama Pasangan</h3><p>Skor, ronde, balak &amp; riwayat tidak berubah.</p></div>
+      <button type="button" class="modal-x" data-action="close-modal" data-modal="teamNameModal" aria-label="Tutup"><svg class="ic"><use href="#i-x"/></svg></button>
+    </div>
+    <form id="teamNameForm" class="modal-body" novalidate>
+      <div class="tn-grid stack-sm">
+        <div class="tn-field"><label for="tnInputA"><span class="tn-dot"></span>Pasangan 1 (Merah)</label><input id="tnInputA" class="input" type="text" maxlength="40" placeholder="Pasangan A" autocomplete="off" enterkeyhint="next" /></div>
+        <div class="tn-field"><label for="tnInputB"><span class="tn-dot b"></span>Pasangan 2 (Biru)</label><input id="tnInputB" class="input" type="text" maxlength="40" placeholder="Pasangan B" autocomplete="off" enterkeyhint="done" /></div>
+      </div>
+      <p class="tn-note">Kosongkan untuk memakai nama bawaan. Nama baru langsung dipakai di papan skor, riwayat, dan teks Share WA.</p>
+      <div class="tn-actions">
+        <button type="button" class="btn btn-soft" data-action="close-modal" data-modal="teamNameModal">Batal</button>
+        <button type="submit" class="btn btn-red">Simpan</button>
+      </div>
+    </form>
   </div>
 </div>
 
@@ -1875,6 +1926,74 @@ footer.site b{color:var(--text);display:block;font-size:13.5px}
         return true;
       }
 
+
+      /* ---------------- EDIT NAMA PASANGAN (pop-up) ----------------
+         Nama di papan skor tidak diketik langsung; ketuk → pop-up. Simpan memperbarui nama di papan,
+         riwayat (termasuk snapshot Undo agar Undo tidak mengembalikan nama lama) dan teks Share WA,
+         tanpa mengubah skor, ronde, balak, set, maupun urutan riwayat. */
+      function scoreTeamLabel(k) {
+        const t = k === 'A' ? state.score.teamA : state.score.teamB;
+        return (t.name || '').trim() || (k === 'A' ? 'Pasangan A' : 'Pasangan B');
+      }
+      function swapTeamNamesInText(txt, pairs) {
+        let t = String(txt == null ? '' : txt);
+        const list = pairs.filter(function (p) { return p.from; }).sort(function (x, y) { return y.from.length - x.from.length; });
+        list.forEach(function (p, i) { t = t.split(p.from).join('\u0000' + i + '\u0000'); });
+        list.forEach(function (p, i) { t = t.split('\u0000' + i + '\u0000').join(p.to); });
+        return t;
+      }
+      window.openTeamNameModal = function (focusTeam) {
+        const a = document.getElementById('tnInputA'), b = document.getElementById('tnInputB');
+        a.value = (state.score.teamA.name || '').trim();
+        b.value = (state.score.teamB.name || '').trim();
+        if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+        window.openModal('teamNameModal');
+        setTimeout(function () { const el = focusTeam === 'B' ? b : a; try { el.focus(); el.select(); } catch (e) { /* abaikan */ } }, 60);
+      };
+      window.saveTeamNames = function () {
+        const s = state.score;
+        const clean = function (v) { return String(v || '').replace(/\s+/g, ' ').trim().slice(0, 40); };
+        const oldA = scoreTeamLabel('A'), oldB = scoreTeamLabel('B');
+        s.teamA.name = clean(document.getElementById('tnInputA').value);
+        s.teamB.name = clean(document.getElementById('tnInputB').value);
+        const newA = scoreTeamLabel('A'), newB = scoreTeamLabel('B');
+        if (oldA !== newA || oldB !== newB) {
+          const pairs = [{ from: oldA, to: newA }, { from: oldB, to: newB }];
+          const fix = function (list) { (list || []).forEach(function (h) { if (h && h.text) h.text = swapTeamNamesInText(h.text, pairs); }); };
+          fix(s.history);
+          (s.undoStack || []).forEach(function (u) {
+            if (u.teamA) u.teamA.name = s.teamA.name;
+            if (u.teamB) u.teamB.name = s.teamB.name;
+            fix(u.history);
+          });
+        }
+        persistState();
+        renderScoreboard();
+        window.closeModal('teamNameModal');
+        window.notifyToast(oldA === newA && oldB === newB ? 'Nama pasangan tidak berubah.' : 'Nama pasangan disimpan: ' + newA + ' vs ' + newB + '.', 'dark');
+      };
+      // Ketuk/klik nama pasangan (tampilan normal & layar penuh) → pop-up
+      document.addEventListener('click', function (e) {
+        const el = e.target && e.target.closest ? e.target.closest('[data-action="edit-team-names"]') : null;
+        if (!el) return;
+        e.preventDefault();
+        window.openTeamNameModal(el.getAttribute('data-team'));
+      });
+      document.addEventListener('keydown', function (e) {
+        const el = e.target;
+        if (el && el.getAttribute && el.getAttribute('data-action') === 'edit-team-names' && (e.key === 'Enter' || e.key === ' ')) {
+          e.preventDefault(); window.openTeamNameModal(el.getAttribute('data-team'));
+        }
+      });
+      document.addEventListener('submit', function (e) {
+        if (!e.target || e.target.id !== 'teamNameForm') return;
+        e.preventDefault(); e.stopPropagation();
+        window.saveTeamNames();
+      }, true);
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' && e.target && e.target.id === 'tnInputA') { e.preventDefault(); document.getElementById('tnInputB').focus(); }
+      });
+
       /* Input skor per pasangan (modal) */
       window.openScoreInputModal = function (teamKey) {
         const team = teamKey === 'A' ? state.score.teamA : state.score.teamB;
@@ -2472,16 +2591,6 @@ footer.site b{color:var(--text);display:block;font-size:13.5px}
         }
       });
 
-      document.addEventListener('input', function (e) {
-        const target = e.target;
-        if (!target) return;
-        if (target.getAttribute('data-action') === 'update-team-name') {
-          const team = target.getAttribute('data-team');
-          if (team === 'A') state.score.teamA.name = target.value;
-          else state.score.teamB.name = target.value;
-          persistState();
-        }
-      });
 
       /* Status online/offline */
       function renderNetBadge() {
@@ -2501,6 +2610,7 @@ footer.site b{color:var(--text);display:block;font-size:13.5px}
       try { if (localStorage.getItem(SCORE_FS_KEY) === '1') { setTimeout(function () { applyFsUi(true); requestFsWakeLock(); }, 0); } } catch (e) { /* abaikan */ }
 
       /* Service worker: simpan aplikasi di HP agar bisa dibuka tanpa internet */
+      (function () { const y = document.getElementById('creditYear'); if (y) y.textContent = String(Math.max(2026, new Date().getFullYear())); })();
       if ('serviceWorker' in navigator && location.protocol !== 'file:') {
         window.addEventListener('load', function () {
           navigator.serviceWorker.register('sw.js').catch(function () { /* abaikan */ });
