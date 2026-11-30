@@ -289,6 +289,29 @@ input[type=number]{-moz-appearance:textfield}
 #balakStatusCard .balak-now{margin-top:0;font-size:34px;display:flex;flex-direction:column;gap:4px;align-items:flex-start}
 #balakStatusCard .bn-label{font-family:'Plus Jakarta Sans',system-ui,sans-serif;font-size:13px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:#cfc9bd}
 #balakStatusCard .bn-val{color:var(--gold);font-size:40px;letter-spacing:.5px;white-space:nowrap}
+/* Posisi set + rekap skor per set di kotak hitam */
+#balakStatusCard{flex-direction:column;gap:10px}
+.bs-now{align-self:center;display:inline-flex;align-items:baseline;gap:6px;background:var(--gold);color:#1a1400;font-family:var(--display);font-weight:800;font-size:17px;letter-spacing:1px;
+  line-height:1;padding:5px 12px 4px;border-radius:999px;box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.bs-now small{font-size:12px;font-weight:800;letter-spacing:.5px;opacity:.75}
+.bs-now.done{background:#fff7dc;color:var(--red-d)}
+.bs-hist{width:100%;max-width:460px;align-self:center;display:flex;flex-direction:column;gap:4px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:7px 8px 6px}
+.bs-hist.hidden{display:none !important}
+.bs-title{font-size:10.5px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:#a8a29e;text-align:center}
+.bs-rows{display:flex;flex-direction:column;max-height:118px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(242,183,5,.55) transparent}
+.bs-rows::-webkit-scrollbar{width:4px}.bs-rows::-webkit-scrollbar-thumb{background:rgba(242,183,5,.55);border-radius:4px}
+.bs-row{display:grid;grid-template-columns:auto auto minmax(0,1fr);align-items:center;gap:10px;padding:5px 4px;border-top:1px solid rgba(255,255,255,.08);font-size:12.5px;color:#f2efe9}
+.bs-row:first-child{border-top:0}
+.bs-set{font-weight:800;color:#cfc9bd;white-space:nowrap}
+.bs-sc{display:inline-flex;align-items:baseline;gap:4px;font-family:var(--display);font-weight:800;font-size:19px;line-height:1;font-variant-numeric:tabular-nums}
+.bs-sc b{color:#8a857b;font-weight:800}.bs-sc i{font-style:normal;color:#6b665c;font-size:14px}
+.bs-sc b.ra.w{color:#ff5a63}.bs-sc b.rb.w{color:#7aa2ff}
+.bs-win{display:inline-flex;align-items:center;justify-content:flex-end;gap:6px;min-width:0}
+.bs-name{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.bs-win em{font-style:normal;font-size:9.5px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;color:#1a1400;background:var(--gold);border-radius:4px;padding:1px 4px;flex:none}
+.bs-dot{width:9px;height:9px;border-radius:50%;flex:none;box-shadow:0 0 0 2px rgba(255,255,255,.18)}
+.bs-row.a .bs-dot{background:#ef3b47}.bs-row.b .bs-dot{background:#5b8cff}
+.bs-row.run{color:#a8a29e;font-style:italic}.bs-row.run .bs-name{font-weight:700}
 .team{border-radius:var(--r-lg);overflow:hidden;background:var(--card);border:2px solid var(--red-100);display:flex;flex-direction:column;box-shadow:var(--shadow-sm)}
 .team.b{border-color:#c9d6f8}
 .team-head{background:var(--red);padding:9px;display:flex;align-items:center;gap:6px}
@@ -369,6 +392,8 @@ body.score-started .tap-hint{display:none}
 .score-tools .btn-danger-outline{border-width:1.5px}
 @media (min-width:640px){.score-tools{display:flex}.score-tools .btn{width:auto;flex:0 0 auto;padding:0 18px}}
 .score-share{margin-top:12px;min-height:48px;font-size:15px}
+#scoreShareBtn{box-shadow:var(--shadow-sm)}
+body.landscape-fs #scoreShareBtn{flex:none;margin-top:0;min-height:38px;padding:6px 14px;font-size:13.5px}
 .modal-sm{max-width:420px}
 .reset-opt{display:block;width:100%;text-align:left;padding:14px 16px;border-radius:14px;border:1.5px solid var(--line);background:#fff;cursor:pointer}
 .reset-opt b{display:block;font-size:15px}
@@ -415,6 +440,25 @@ body.landscape-fs #balakStatusCard .pip-half{height:clamp(40px,11.5vh,64px)}
 body.landscape-fs #balakStatusCard .pip-half span{width:clamp(8px,2.2vh,13px);height:clamp(8px,2.2vh,13px)}
 body.landscape-fs #balakStatusCard .balak-now{align-items:center;text-align:center}
 body.landscape-fs #balakStatusCard .bn-val{font-size:clamp(30px,8.5vh,48px)}
+body.landscape-fs #balakStatusCard{gap:clamp(5px,1.6vh,12px);justify-content:flex-start;padding:clamp(8px,2vh,14px) 10px;min-height:0;overflow:hidden}
+body.landscape-fs #balakStatusCard .balak-info{flex:none}
+body.landscape-fs .bs-now{font-size:clamp(13px,3.6vh,19px);flex:none}
+body.landscape-fs .bs-hist{flex:1 1 auto;min-height:0;max-width:none;padding:5px 6px}
+body.landscape-fs .bs-rows{flex:1 1 auto;min-height:0;max-height:none}
+body.landscape-fs .bs-row{gap:6px;padding:3px 2px;font-size:clamp(10.5px,2.8vh,12px);grid-template-columns:auto auto minmax(0,1fr)}
+body.landscape-fs .bs-sc{font-size:clamp(14px,4vh,18px)}
+body.landscape-fs #balakStatusCard .domino{width:clamp(44px,13vh,80px);height:clamp(78px,23vh,144px);padding:clamp(5px,1.2vh,9px)}
+body.landscape-fs #balakStatusCard .pip-half{height:clamp(30px,8.8vh,56px)}
+body.landscape-fs #balakStatusCard .pip-half span{width:clamp(7px,1.9vh,12px);height:clamp(7px,1.9vh,12px)}
+body.landscape-fs #balakStatusCard .bn-val{font-size:clamp(24px,7.2vh,44px)}
+body.landscape-fs #balakStatusCard .bn-label{font-size:clamp(10px,2.6vh,13px)}
+/* Layar penuh pendek: kartu balak & teks berdampingan agar rekap set punya ruang */
+@media (max-height:500px){
+  body.landscape-fs #balakStatusCard .balak-info{flex-direction:row;gap:12px;justify-content:center}
+  body.landscape-fs #balakStatusCard .balak-now{align-items:flex-start;text-align:left}
+  body.landscape-fs #balakStatusCard .domino{width:clamp(40px,11vh,56px);height:clamp(72px,20vh,100px)}
+  body.landscape-fs #balakStatusCard .pip-half{height:clamp(27px,7.6vh,38px)}
+}
 
 body.landscape-fs #toastBanner{bottom:14px}
 body.landscape-fs #scoreHistoryCard,body.landscape-fs .tap-hint{display:none !important}
@@ -1044,6 +1088,7 @@ footer.credit .credit-by::before{content:"";width:7px;height:7px;border-radius:5
       <div id="scoreboardArenaGrid">
         <!-- Status Balak: 0 → 1 → … → 6 → 0 -->
         <div id="balakStatusCard" class="balak">
+          <div id="balakSetNow" class="bs-now" aria-live="polite">SET 1</div>
           <div id="balakInfoGroup" class="balak-info">
             <div id="dominoStoneVisual" class="domino" aria-label="Visual batu domino balak"></div>
             <div style="min-width:0">
@@ -1054,6 +1099,7 @@ footer.credit .credit-by::before{content:"";width:7px;height:7px;border-radius:5
               <p class="balak-now"><span class="bn-label">Jalan :</span> <span id="currentBalakLabel" class="bn-val">Balak 0</span></p>
             </div>
           </div>
+          <div id="balakSetHist" class="bs-hist hidden" aria-label="Pemenang set sebelumnya"></div>
           <div id="balakButtonsGroup" class="balak-btns balak-legacy" aria-hidden="true">
             <button type="button" class="btn btn-sm btn-dark-soft" style="color:var(--gold)" data-action="draw-round">Seri (+1)</button>
             <button type="button" class="btn btn-sm btn-dark-soft" data-action="jump-balak-zero">Ke Balak 0</button>
@@ -1091,11 +1137,12 @@ footer.credit .credit-by::before{content:"";width:7px;height:7px;border-radius:5
         </div>
       </div>
 
+      <button type="button" id="scoreShareBtn" class="btn btn-green btn-block score-share" data-action="share-score-wa"><svg class="ic"><use href="#i-chat"/></svg>Bagikan Skor ke WA</button>
+
       <div id="scoreHistoryCard" class="card card-pad" style="margin-top:12px">
         <h3 class="card-title" style="margin-bottom:10px">Riwayat Putaran</h3>
         <div id="setRecapBox" class="set-recap hidden"></div>
         <div id="scoreHistoryList"></div>
-        <button type="button" class="btn btn-green btn-block score-share" data-action="share-score-wa"><svg class="ic"><use href="#i-chat"/></svg>Bagikan Skor ke WA</button>
       </div>
     </div>
   </section>
@@ -1565,6 +1612,7 @@ footer.credit .credit-by::before{content:"";width:7px;height:7px;border-radius:5
         document.getElementById('nextBalakLabel').textContent = 'Next: Balak ' + nextBVal;
         document.getElementById('currentBalakLabel').textContent = 'Balak ' + bVal;
         dominoBox.setAttribute('aria-label', 'Kartu balak ' + bVal + ' — jalan Balak ' + bVal);
+        renderBalakSetInfo();
 
         const nameAInput = document.getElementById('teamANameInput');
         const nameBInput = document.getElementById('teamBNameInput');
@@ -1650,9 +1698,44 @@ footer.credit .credit-by::before{content:"";width:7px;height:7px;border-radius:5
         }
       }
 
+      /* Posisi set di kotak hitam: "SET 2" + daftar pemenang set sebelumnya (warna merah = Pasangan A, biru = Pasangan B) */
+      function renderBalakSetInfo() {
+        const nowEl = document.getElementById('balakSetNow');
+        const histEl = document.getElementById('balakSetHist');
+        if (!nowEl || !histEl) return;
+        const s = state.score;
+        const rc = getSetRecap();
+        const list = rc.list;
+        const last = (s.setResults || [])[(s.setResults || []).length - 1];
+        const waiting = !!(last && last.open); // set baru selesai, belum lanjut set berikutnya
+        const nameOf = function (k) { const t = k === 'A' ? s.teamA : s.teamB; return (t.name || '').trim() || (k === 'A' ? 'Pasangan A' : 'Pasangan B'); };
+        const wa = list.filter(function (r) { return r.winner === 'A'; }).length, wb = list.length - wa;
+        nowEl.innerHTML = waiting
+          ? 'SET ' + list.length + ' <small>SELESAI</small>'
+          : 'SET ' + (list.length + 1) + (list.length ? ' <small>' + wa + '–' + wb + '</small>' : '');
+        nowEl.classList.toggle('done', waiting);
+        nowEl.title = list.length ? 'Kedudukan set: ' + nameOf('A') + ' ' + wa + ' – ' + wb + ' ' + nameOf('B') : 'Set pertama sedang berjalan';
+        if (!list.length) { histEl.classList.add('hidden'); histEl.innerHTML = ''; return; }
+        // Rekap skor per set (pindahan dari kartu Riwayat): Set • skor merah–biru • pemenang
+        let rows = list.map(function (r, i) {
+          const k = r.winner === 'A' ? 'a' : 'b';
+          const sanksi = r.sanction ? ' <em title="Menang karena sanksi lawan">sanksi</em>' : '';
+          return '<div class="bs-row ' + k + '"><span class="bs-set">Set ' + (i + 1) + '</span>' +
+            '<span class="bs-sc"><b class="ra' + (r.winner === 'A' ? ' w' : '') + '">' + r.a + '</b><i>–</i><b class="rb' + (r.winner === 'B' ? ' w' : '') + '">' + r.b + '</b></span>' +
+            '<span class="bs-win"><i class="bs-dot"></i><span class="bs-name">' + esc(nameOf(r.winner)) + '</span>' + sanksi + '</span></div>';
+        }).join('');
+        if (rc.running) rows += '<div class="bs-row run"><span class="bs-set">Set ' + (list.length + 1) + '</span>' +
+          '<span class="bs-sc"><b class="ra">' + rc.running.a + '</b><i>–</i><b class="rb">' + rc.running.b + '</b></span><span class="bs-win"><span class="bs-name">berjalan</span></span></div>';
+        histEl.innerHTML = '<div class="bs-title">Rekap Skor per Set</div><div class="bs-rows">' + rows + '</div>';
+        histEl.classList.remove('hidden');
+        const sc = histEl.querySelector('.bs-rows');
+        if (sc) sc.scrollTop = sc.scrollHeight; // set terbaru selalu terlihat
+      }
+
       function renderSetRecap() {
         const box = document.getElementById('setRecapBox');
         if (!box) return;
+        if (state.score.mode !== 'PORDI') { box.classList.add('hidden'); box.innerHTML = ''; return; }
         const s = state.score;
         const rc = getSetRecap();
         if (!rc.list.length) { box.classList.add('hidden'); box.innerHTML = ''; return; }
@@ -1974,7 +2057,7 @@ footer.credit .credit-by::before{content:"";width:7px;height:7px;border-radius:5
         b.value = (state.score.teamB.name || '').trim();
         if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
         window.openModal('teamNameModal');
-        setTimeout(function () { const el = focusTeam === 'B' ? b : a; try { el.focus(); el.select(); } catch (e) { /* abaikan */ } }, 60);
+        setTimeout(function () { if (document.activeElement === a || document.activeElement === b) return; const el = focusTeam === 'B' ? b : a; try { el.focus(); el.select(); } catch (e) { /* abaikan */ } }, 60);
       };
       window.saveTeamNames = function () {
         const s = state.score;
@@ -2390,6 +2473,7 @@ footer.credit .credit-by::before{content:"";width:7px;height:7px;border-radius:5
 
       function applyFsUi(on) {
         document.body.classList.toggle('landscape-fs', on);
+        if (typeof renderBalakSetInfo === 'function') renderBalakSetInfo();
         const btn = document.getElementById('btnFullscreen');
         if (btn) btn.querySelector('span').textContent = on ? 'Keluar' : 'Layar Penuh';
         document.body.style.overflow = on ? 'hidden' : '';
