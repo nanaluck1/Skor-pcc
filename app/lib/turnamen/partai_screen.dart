@@ -181,7 +181,7 @@ class _PartaiScreenState extends State<PartaiScreen> {
               KirimHasilScreen(leagueId: l.id, matchId: r.matchId, initial: setsFromLeague(r.sets, slots), wo: r.wo),
             ),
             icon: const Icon(Icons.edit_note),
-            label: Text(o == null && !r.started ? 'ISI HASIL LANGSUNG' : 'UBAH HASIL'),
+            label: Text(o == null && !r.started ? 'ISI HASIL LANGSUNG' : 'UBAH / BATALKAN HASIL'),
             style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(52)),
           ),
         ],
@@ -308,10 +308,38 @@ class _KirimHasilScreenState extends State<KirimHasilScreen> {
     return (null, out);
   }
 
-  Future<void> _submit() async {
+  /// Hapus hasil partai ini di server (kembali "belum main").
+  Future<void> _clear() async {
     final l = _league, r = _ref;
     if (l == null || r == null) return;
-    final (err, sets) = _collect();
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        icon: const Icon(Icons.undo),
+        title: const Text('Batalkan hasil partai ini?'),
+        content: Text(
+          'Skor ${l.teamName(r.a)} vs ${l.teamName(r.b)} dihapus dan partai kembali "belum main". '
+          '${r.isKo ? 'Partai babak berikutnya yang memakai pemenang partai ini ikut dikosongkan. ' : ''}'
+          'Pembatalan tercatat di log.',
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Tidak')),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Ya, batalkan')),
+        ],
+      ),
+    );
+    if (ok == true) await _submit(clear: true);
+  }
+
+  Future<void> _submit({bool clear = false}) async {
+    final l = _league, r = _ref;
+    if (l == null || r == null) return;
+    var (err, sets) = _collect();
+    if (clear) {
+      err = null;
+      sets = const [];
+      _wo = null;
+    }
     if (err != null) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(err)));
       return;
@@ -343,8 +371,8 @@ class _KirimHasilScreenState extends State<KirimHasilScreen> {
         SnackBar(
           content: Text(
             sent
-                ? 'Hasil terkirim ke turnamen.'
-                : 'Tidak ada internet. Hasil disimpan di HP dan dikirim saat online (menu Turnamen).',
+                ? (clear ? 'Hasil partai dibatalkan.' : 'Hasil terkirim ke turnamen.')
+                : 'Tidak ada internet. ${clear ? 'Pembatalan' : 'Hasil'} disimpan di HP dan dikirim saat online (menu Turnamen).',
           ),
         ),
       );
@@ -472,6 +500,20 @@ class _KirimHasilScreenState extends State<KirimHasilScreen> {
             label: const Text('KIRIM KE TURNAMEN'),
             style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(56)),
           ),
+          if (r.started && !legacyKo) ...[
+            const SizedBox(height: 12),
+            OutlinedButton.icon(
+              onPressed: _busy ? null : _clear,
+              icon: const Icon(Icons.undo),
+              label: const Text('BATALKAN HASIL'),
+              style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              'Menghapus skor yang sudah terkirim, partai kembali "belum main".',
+              style: TextStyle(color: t.muted, fontSize: 12),
+            ),
+          ],
         ],
       ),
     );

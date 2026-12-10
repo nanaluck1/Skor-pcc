@@ -243,6 +243,26 @@ void main() {
       expect(sent.single['p_token'], 'tok');
     });
 
+    testWidgets('batalkan hasil mengirim skor kosong', (tester) async {
+      await TourStore.setSession(const MandateSession(token: 'tok', nama: 'Nana', label: 'Nana (mandat)'));
+      await pumpScreen(tester);
+      await tester.tap(find.text('Jadwal'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('101–80, 101–95'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('UBAH / BATALKAN HASIL'));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('BATALKAN HASIL'));
+      await tester.tap(find.text('BATALKAN HASIL'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Ya, batalkan'));
+      await tester.pumpAndSettle();
+      expect(sent, hasLength(1));
+      expect(sent.single['p_match'], 'm1');
+      expect(sent.single['p_sets'], isEmpty);
+      expect(sent.single['p_wo'], isNull);
+    });
+
     testWidgets('bagan dan gambar bagikan tanpa overflow', (tester) async {
       await pumpScreen(tester);
       await tester.tap(find.text('Bagan'));
