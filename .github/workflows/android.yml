@@ -59,7 +59,7 @@ jobs:
         run: |
           APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
           RESMI=7d8dc835ab5ab58afef30e036dc218e190a9551b1ec12066788cb2f7b63d7aea
-          for F in app-skor-arm64-v8a-release.apk app-turnamen-arm64-v8a-release.apk; do
+          for F in app-arm64-v8a-skor-release.apk app-arm64-v8a-turnamen-release.apk; do
             CERT=$("$APKSIGNER" verify --print-certs "build/app/outputs/flutter-apk/$F" | grep -m1 "SHA-256 digest" | awk '{print $NF}')
             echo "Sidik jari sertifikat $F: $CERT"
             if [ -n "$ANDROID_KEYSTORE_PATH" ] && [ "$CERT" != "$RESMI" ]; then
@@ -70,10 +70,10 @@ jobs:
         run: |
           O=build/app/outputs/flutter-apk
           mkdir -p rilis/skor rilis/turnamen
-          cp $O/app-skor-arm64-v8a-release.apk rilis/skor/skor-pcc-hp-modern.apk
-          cp $O/app-skor-armeabi-v7a-release.apk rilis/skor/skor-pcc-hp-lama.apk
-          cp $O/app-turnamen-arm64-v8a-release.apk rilis/turnamen/skor-pcc-turnamen-hp-modern.apk
-          cp $O/app-turnamen-armeabi-v7a-release.apk rilis/turnamen/skor-pcc-turnamen-hp-lama.apk
+          cp $O/app-arm64-v8a-skor-release.apk rilis/skor/skor-pcc-hp-modern.apk
+          cp $O/app-armeabi-v7a-skor-release.apk rilis/skor/skor-pcc-hp-lama.apk
+          cp $O/app-arm64-v8a-turnamen-release.apk rilis/turnamen/skor-pcc-turnamen-hp-modern.apk
+          cp $O/app-armeabi-v7a-turnamen-release.apk rilis/turnamen/skor-pcc-turnamen-hp-lama.apk
       - uses: actions/upload-artifact@v4
         with:
           name: skor-pcc-apk
