@@ -45,39 +45,56 @@ jobs:
           else
             echo "::warning::Kunci belum diisi di GitHub Secrets; memakai kunci debug."
           fi
-      # Dua APK: HP modern (arm64) dan HP lama (armv7).
+      # Dua versi x dua APK: HP modern (arm64) dan HP lama (armv7).
+      #   skor     = Skor PCC biasa          -> rilis "apk-terbaru"
+      #   turnamen = Skor PCC + menu Turnamen -> rilis "apk-turnamen"
       - name: Buat APK
         env:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-        run: flutter build apk --release --split-per-abi --target-platform android-arm,android-arm64 --build-number=${{ github.run_number }}
+        run: |
+          flutter build apk --release --flavor skor --split-per-abi --target-platform android-arm,android-arm64 --build-number=${{ github.run_number }}
+          flutter build apk --release --flavor turnamen --dart-define=TURNAMEN=true --split-per-abi --target-platform android-arm,android-arm64 --build-number=${{ github.run_number }}
+          ls -l build/app/outputs/flutter-apk/
       - name: Periksa tanda tangan APK
         run: |
           APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
-          CERT=$("$APKSIGNER" verify --print-certs build/app/outputs/flutter-apk/app-arm64-v8a-release.apk | grep -m1 "SHA-256 digest" | awk '{print $NF}')
-          echo "Sidik jari sertifikat APK: $CERT"
           RESMI=7d8dc835ab5ab58afef30e036dc218e190a9551b1ec12066788cb2f7b63d7aea
-          if [ -n "$ANDROID_KEYSTORE_PATH" ] && [ "$CERT" != "$RESMI" ]; then
-            echo "::error::APK tidak ditandatangani kunci Skor PCC."; exit 1
-          fi
+          for F in app-skor-arm64-v8a-release.apk app-turnamen-arm64-v8a-release.apk; do
+            CERT=$("$APKSIGNER" verify --print-certs "build/app/outputs/flutter-apk/$F" | grep -m1 "SHA-256 digest" | awk '{print $NF}')
+            echo "Sidik jari sertifikat $F: $CERT"
+            if [ -n "$ANDROID_KEYSTORE_PATH" ] && [ "$CERT" != "$RESMI" ]; then
+              echo "::error::$F tidak ditandatangani kunci Skor PCC."; exit 1
+            fi
+          done
       - name: Siapkan file APK
         run: |
-          mkdir -p rilis
-          cp build/app/outputs/flutter-apk/app-arm64-v8a-release.apk rilis/skor-pcc-hp-modern.apk
-          cp build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk rilis/skor-pcc-hp-lama.apk
+          O=build/app/outputs/flutter-apk
+          mkdir -p rilis/skor rilis/turnamen
+          cp $O/app-skor-arm64-v8a-release.apk rilis/skor/skor-pcc-hp-modern.apk
+          cp $O/app-skor-armeabi-v7a-release.apk rilis/skor/skor-pcc-hp-lama.apk
+          cp $O/app-turnamen-arm64-v8a-release.apk rilis/turnamen/skor-pcc-turnamen-hp-modern.apk
+          cp $O/app-turnamen-armeabi-v7a-release.apk rilis/turnamen/skor-pcc-turnamen-hp-lama.apk
       - uses: actions/upload-artifact@v4
         with:
           name: skor-pcc-apk
-          path: app/rilis/*.apk
+          path: app/rilis/**/*.apk
           retention-days: 30
-      # File .apk langsung (tanpa zip) di halaman Releases, tag "apk-terbaru".
+      # File .apk langsung (tanpa zip) di halaman Releases.
       - name: Terbitkan APK ke Releases
         if: github.event_name == 'push'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          CATATAN="Build dari cabang ${GITHUB_REF_NAME}, commit ${GITHUB_SHA::7}."
           gh release delete apk-terbaru --yes --cleanup-tag || true
-          gh release create apk-terbaru rilis/*.apk \
+          gh release create apk-terbaru rilis/skor/*.apk \
             --prerelease \
             --target "$GITHUB_SHA" \
             --title "Skor PCC APK terbaru" \
-            --notes "Build dari cabang ${GITHUB_REF_NAME}, commit ${GITHUB_SHA::7}. Pasang skor-pcc-hp-modern.apk untuk hampir semua HP. Kalau muncul 'aplikasi tidak kompatibel', pakai skor-pcc-hp-lama.apk."
+            --notes "$CATATAN Pasang skor-pcc-hp-modern.apk untuk hampir semua HP. Kalau muncul 'aplikasi tidak kompatibel', pakai skor-pcc-hp-lama.apk."
+          gh release delete apk-turnamen --yes --cleanup-tag || true
+          gh release create apk-turnamen rilis/turnamen/*.apk \
+            --prerelease \
+            --target "$GITHUB_SHA" \
+            --title "Skor PCC + Turnamen APK terbaru" \
+            --notes "$CATATAN Versi Skor PCC dengan menu Turnamen (klasemen, jadwal, bagan, kirim hasil dengan PIN mandat). Bisa dipasang berdampingan dengan Skor PCC biasa. Pasang skor-pcc-turnamen-hp-modern.apk; kalau tidak kompatibel, pakai skor-pcc-turnamen-hp-lama.apk."

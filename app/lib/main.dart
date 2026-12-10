@@ -10,10 +10,15 @@ import 'features/new_match/new_match_screen.dart';
 import 'features/scoreboard/scoreboard_screen.dart';
 import 'features/settings/settings_screen.dart';
 import 'features/stats/stats_screen.dart';
+import 'turnamen/api.dart';
+import 'turnamen/home_card.dart';
+import 'turnamen/store.dart';
+import 'turnamen/turnamen_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await AppSettings.load();
+  await TourStore.init();
   runApp(const SkorPccApp());
 }
 
@@ -25,7 +30,7 @@ class SkorPccApp extends StatelessWidget {
     return ValueListenableBuilder<DxTheme>(
       valueListenable: themeNotifier,
       builder: (_, t, _) => MaterialApp(
-        title: 'Skor PCC',
+        title: kTurnamen ? 'Skor PCC Turnamen' : 'Skor PCC',
         debugShowCheckedModeBanner: false,
         theme: buildTheme(t),
         home: const HomeScreen(),
@@ -123,6 +128,10 @@ class _HomeScreenState extends State<HomeScreen> {
                     match: saved,
                     onTap: () => _open(ScoreboardScreen(controller: saved)),
                   ),
+                  const SizedBox(height: 16),
+                ],
+                if (kTurnamen) ...[
+                  TourHomeCard(key: ValueKey(_history.length), onTap: () => _open(const TurnamenScreen())),
                   const SizedBox(height: 16),
                 ],
                 Text(
