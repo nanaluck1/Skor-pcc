@@ -410,30 +410,113 @@ String _signed(int n) => n > 0 ? '+$n' : '$n';
 
 // -------------------------------------------------------------------- jadwal
 
-class _ScheduleView extends StatelessWidget {
+enum _Filter { belum, selesai, semua }
+
+/// Pilihan filter jadwal terakhir (tetap selama aplikasi terbuka).
+_Filter? _lastFilter;
+
+class _ScheduleView extends StatefulWidget {
   const _ScheduleView({required this.league, required this.onTap});
   final League league;
   final ValueChanged<TourMatchRef> onTap;
 
   @override
+  State<_ScheduleView> createState() => _ScheduleViewState();
+}
+
+class _ScheduleViewState extends State<_ScheduleView> {
+  final _search = TextEditingController();
+  late _Filter _filter;
+
+  @override
+  void initState() {
+    super.initState();
+    final l = widget.league;
+    final anyOpen = l.allMatchRefs.any((r) => !r.isKo && l.outcomeOf(r) == null);
+    // Default: langsung tampilkan partai yang belum main.
+    _filter = _lastFilter ?? (anyOpen ? _Filter.belum : _Filter.semua);
+  }
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final refs = league.allMatchRefs.where((r) => !r.isKo).toList();
+    final t = context.dx;
+    final league = widget.league;
+    final all = league.allMatchRefs.where((r) => !r.isKo).toList();
+    bool done(TourMatchRef r) => league.outcomeOf(r) != null;
+    final nBelum = all.where((r) => !done(r)).length;
+    final nSelesai = all.length - nBelum;
+    final q = _search.text.trim().toLowerCase();
+    final refs = all.where((r) {
+      if (_filter == _Filter.belum && done(r)) return false;
+      if (_filter == _Filter.selesai && !done(r)) return false;
+      if (q.isEmpty) return true;
+      return '${league.teamName(r.a)} ${league.teamName(r.b)}'.toLowerCase().contains(q);
+    }).toList();
     final days = refs.map((r) => r.day ?? 1).toSet().toList()..sort();
-    // Buka pekan pertama yang belum selesai.
+    if (_filter == _Filter.selesai) days.sort((a, b) => b.compareTo(a));
+    void pick(_Filter f) => setState(() => _filter = _lastFilter = f);
     return ListView(
       padding: const EdgeInsets.fromLTRB(12, 8, 12, 24),
       children: [
+        Wrap(
+          spacing: 6,
+          children: [
+            ChoiceChip(
+              label: Text('Belum main ($nBelum)'),
+              selected: _filter == _Filter.belum,
+              onSelected: (_) => pick(_Filter.belum),
+            ),
+            ChoiceChip(
+              label: Text('Selesai ($nSelesai)'),
+              selected: _filter == _Filter.selesai,
+              onSelected: (_) => pick(_Filter.selesai),
+            ),
+            ChoiceChip(
+              label: const Text('Semua'),
+              selected: _filter == _Filter.semua,
+              onSelected: (_) => pick(_Filter.semua),
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        TextField(
+          controller: _search,
+          onChanged: (_) => setState(() {}),
+          decoration: InputDecoration(
+            isDense: true,
+            prefixIcon: const Icon(Icons.search),
+            hintText: 'Cari nama pasangan',
+            border: const OutlineInputBorder(),
+            suffixIcon: q.isEmpty
+                ? null
+                : IconButton(icon: const Icon(Icons.close), onPressed: () => setState(_search.clear)),
+          ),
+        ),
+        if (refs.isEmpty)
+          Padding(
+            padding: const EdgeInsets.all(24),
+            child: Text(
+              q.isNotEmpty
+                  ? 'Tidak ada partai dengan nama itu.'
+                  : _filter == _Filter.belum
+                  ? 'Semua partai sudah selesai.'
+                  : 'Belum ada partai yang selesai.',
+              textAlign: TextAlign.center,
+              style: TextStyle(color: t.muted),
+            ),
+          ),
         for (final d in days) ...[
           Padding(
             padding: const EdgeInsets.fromLTRB(4, 12, 4, 6),
             child: Text(
               'PEKAN $d${league.dayDates[d] == null ? '' : ' • ${formatDayDate(league.dayDates[d]!)}'}',
-              style: TextStyle(
-                fontFamily: kDisplayFont,
-                fontWeight: FontWeight.w800,
-                fontSize: 18,
-                color: context.dx.text,
-              ),
+              style: TextStyle(fontFamily: kDisplayFont, fontWeight: FontWeight.w800, fontSize: 18, color: t.text),
             ),
           ),
           for (final r in refs.where((x) => (x.day ?? 1) == d))
@@ -442,7 +525,7 @@ class _ScheduleView extends StatelessWidget {
               r: r,
               showLabel: league.type == TourType.grup,
               labelText: r.label.split(' • ').first,
-              onTap: () => onTap(r),
+              onTap: () => widget.onTap(r),
             ),
         ],
       ],

@@ -219,7 +219,10 @@ void main() {
 
       await tester.tap(find.text('Jadwal'));
       await tester.pumpAndSettle();
-      expect(find.textContaining('PEKAN 1'), findsOneWidget);
+      await tester.tap(find.text('Belum main (1)'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('PEKAN 1'), findsNothing); // pekan 1 sudah selesai semua
+      expect(find.textContaining('PEKAN 2'), findsOneWidget);
       await tester.tap(find.text('Belum main').first);
       await tester.pumpAndSettle();
       expect(find.text('MAIN DI PAPAN SKOR'), findsOneWidget);
@@ -247,6 +250,9 @@ void main() {
       await TourStore.setSession(const MandateSession(token: 'tok', nama: 'Nana', label: 'Nana (mandat)'));
       await pumpScreen(tester);
       await tester.tap(find.text('Jadwal'));
+      await tester.pumpAndSettle();
+      expect(find.text('101–80, 101–95'), findsNothing); // filter awal: belum main
+      await tester.tap(find.text('Semua'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('101–80, 101–95'));
       await tester.pumpAndSettle();
