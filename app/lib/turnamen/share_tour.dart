@@ -26,10 +26,60 @@ class ShareBracket extends TourShareItem {
   const ShareBracket();
 }
 
+enum MatchStatus { belum, selesai, semua }
+
+/// Semua partai (grup/liga dan gugur) menurut status: belum main / belum
+/// tuntas, sudah selesai, atau semua.
+class ShareStatus extends TourShareItem {
+  const ShareStatus(this.status);
+  final MatchStatus status;
+}
+
+/// Partai menurut status, dikelompokkan per pekan lalu babak gugur: (judul, partai).
+List<(String, List<TourMatchRef>)> statusSections(League l, MatchStatus status) {
+  final out = <(String, List<TourMatchRef>)>[];
+  final open = l.allMatchRefs.where((r) {
+    final done = l.outcomeOf(r) != null;
+    return switch (status) {
+      MatchStatus.belum => !done,
+      MatchStatus.selesai => done,
+      MatchStatus.semua => true,
+    };
+  }).toList();
+  final days = {for (final r in open.where((r) => !r.isKo)) r.day ?? 1}.toList()..sort();
+  for (final d in days) {
+    out.add((
+      'Pekan $d${l.dayDates[d] == null ? '' : ' • ${formatDate(l.dayDates[d]!)}'}',
+      [
+        for (final r in open)
+          if (!r.isKo && (r.day ?? 1) == d) r,
+      ],
+    ));
+  }
+  final ko = open.where((r) => r.isKo && r.ready).toList();
+  for (final lab in {for (final r in ko) r.label}) {
+    out.add((
+      lab,
+      [
+        for (final r in ko)
+          if (r.label == lab) r,
+      ],
+    ));
+  }
+  return out;
+}
+
 /// Pilih klasemen / jadwal per pekan / bagan, lalu gambar atau teks.
 Future<void> shareTournament(BuildContext context, League l) async {
   final days = {for (final m in l.matches) m.day}.toList()..sort();
+  int count(MatchStatus st) => statusSections(l, st).fold<int>(0, (a, s) => a + s.$2.length);
+  final nOpen = count(MatchStatus.belum), nDone = count(MatchStatus.selesai);
   final items = <(TourShareItem, String, IconData)>[
+    if (nOpen > 0)
+      (const ShareStatus(MatchStatus.belum), 'Partai belum main / belum tuntas ($nOpen)', Icons.pending_actions),
+    if (nDone > 0) (const ShareStatus(MatchStatus.selesai), 'Partai sudah selesai ($nDone)', Icons.task_alt),
+    if (nOpen > 0 && nDone > 0)
+      (const ShareStatus(MatchStatus.semua), 'Semua partai (${nOpen + nDone})', Icons.list_alt),
     if (l.type != TourType.gugur) (const ShareStandings(), 'Klasemen', Icons.leaderboard_outlined),
     for (final d in days)
       (
@@ -98,6 +148,11 @@ Future<void> shareTournament(BuildContext context, League l) async {
       ShareStandings() => 'klasemen',
       ShareDay(:final day) => 'pekan-$day',
       ShareBracket() => 'bagan',
+      ShareStatus(:final status) => switch (status) {
+        MatchStatus.belum => 'belum-main',
+        MatchStatus.selesai => 'sudah-main',
+        MatchStatus.semua => 'semua-partai',
+      },
     };
     await SharePlus.instance.share(
       ShareParams(
@@ -169,6 +224,21 @@ String tourShareText(League l, TourShareItem item) {
         }
         b.writeln(_scoreLine(l, r));
       }
+    case ShareStatus(:final status):
+      b.writeln(switch (status) {
+        MatchStatus.belum => '⏳ *PARTAI BELUM MAIN / BELUM TUNTAS*',
+        MatchStatus.selesai => '✅ *HASIL PARTAI*',
+        MatchStatus.semua => '📋 *SEMUA PARTAI*',
+      });
+      for (final (title, refs) in statusSections(l, status)) {
+        b
+          ..writeln()
+          ..writeln('*$title*');
+        for (final r in refs) {
+          final g = r.isKo || l.type != TourType.grup ? '' : ' (${r.label.split(' • ').first})';
+          b.writeln('${_scoreLine(l, r)}$g');
+        }
+      }
     case ShareBracket():
       b.writeln('🧩 *BAGAN BABAK GUGUR*');
       final refs = l.allMatchRefs.where((r) => r.isKo).toList();
@@ -226,6 +296,10 @@ class TourShareCard extends StatelessWidget {
       ShareDay() =>
         _dayRefs.length * _match +
             (league.type == TourType.grup ? {for (final r in _dayRefs) _groupOf(r)}.length * _sec : 0),
+      ShareStatus(:final status) => statusSections(
+        league,
+        status,
+      ).fold<double>(0, (h, s) => h + _sec + s.$2.length * _match),
       ShareBracket() =>
         _koRefs.length * _match + {for (final r in _koRefs) r.label}.length * _sec + (league.champion == null ? 0 : 56),
     };
@@ -244,6 +318,11 @@ class TourShareCard extends StatelessWidget {
         league.dayDates[day] == null ? _formatInfo(league) : formatDayDate(league.dayDates[day]!),
       ),
       ShareBracket() => ('BAGAN BABAK GUGUR', 'Babak gugur ${koFormatLabel(league.koBestOf)}'),
+      ShareStatus(:final status) => switch (status) {
+        MatchStatus.belum => ('BELUM MAIN', 'Partai belum dimainkan atau belum tuntas'),
+        MatchStatus.selesai => ('HASIL', 'Partai yang sudah selesai'),
+        MatchStatus.semua => ('SEMUA PARTAI', _formatInfo(league)),
+      },
     };
     return SizedBox.fromSize(
       size: size,
@@ -309,6 +388,7 @@ class TourShareCard extends StatelessWidget {
                     ShareStandings() => _standings(),
                     ShareDay() => _matches(_dayRefs, groupHeaders: league.type == TourType.grup),
                     ShareBracket() => _bracket(),
+                    ShareStatus(:final status) => _byStatus(status),
                   },
                 ),
               ),
@@ -517,7 +597,7 @@ class TourShareCard extends StatelessWidget {
         : o.wo
         ? 'WO'
         : '${o.setsA} – ${o.setsB}';
-    final detail = o != null && !o.wo ? setsText(r.sets) : (o == null && !r.started ? 'belum main' : '');
+    final detail = o != null ? (o.wo ? '' : setsText(r.sets)) : (r.started ? 'belum tuntas' : 'belum main');
     return Container(
       height: _match - 6,
       margin: const EdgeInsets.only(bottom: 6),
@@ -568,6 +648,16 @@ class TourShareCard extends StatelessWidget {
     }
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children);
   }
+
+  Widget _byStatus(MatchStatus status) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      for (final (title, refs) in statusSections(league, status)) ...[
+        _secTitle(title),
+        for (final r in refs) _matchRow(r),
+      ],
+    ],
+  );
 
   Widget _bracket() {
     final children = <Widget>[];

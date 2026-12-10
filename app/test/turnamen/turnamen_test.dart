@@ -178,6 +178,17 @@ void main() {
       expect(j, contains('PEKAN 1'));
       expect(j, contains('101–80, 101–95'));
       expect(tourShareText(l, const ShareBracket()), contains('Semifinal'));
+      final o = tourShareText(l, const ShareStatus(MatchStatus.belum));
+      expect(o, contains('BELUM MAIN'));
+      expect(o, contains('Coki / Dedi vs Gani / Heri (Grup A)'));
+      expect(o, contains('Eko / Fajar vs Coki / Dedi (berjalan: 101–50)'));
+      expect(o, isNot(contains('Andi / Budi vs Coki')));
+      expect(statusSections(l, MatchStatus.belum).map((x) => x.$1), ['Pekan 2', 'Semifinal']);
+      final done = tourShareText(l, const ShareStatus(MatchStatus.selesai));
+      expect(done, contains('HASIL PARTAI'));
+      expect(done, contains('101–80, 101–95'));
+      expect(done, isNot(contains('Gani / Heri vs')));
+      expect(statusSections(l, MatchStatus.semua).fold<int>(0, (a, x) => a + x.$2.length), 6); // final belum ada lawan
     });
   });
 
@@ -275,7 +286,15 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('SEMIFINAL'), findsOneWidget);
       final l = League.fromRow(grupRow());
-      for (final item in const [ShareStandings(), ShareDay(1), ShareDay(2), ShareBracket()]) {
+      for (final item in const [
+        ShareStandings(),
+        ShareDay(1),
+        ShareDay(2),
+        ShareBracket(),
+        ShareStatus(MatchStatus.belum),
+        ShareStatus(MatchStatus.selesai),
+        ShareStatus(MatchStatus.semua),
+      ]) {
         final card = TourShareCard(league: l, item: item);
         await tester.pumpWidget(
           FittedBox(
