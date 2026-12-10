@@ -101,26 +101,24 @@ class _SettingsScreenState extends State<SettingsScreen> {
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
               child: Text(
-                'Tema tampilan',
+                'Tampilan',
                 style: TextStyle(fontWeight: FontWeight.w700, color: context.dx.text),
               ),
             ),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              child: Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  for (final t in DxTheme.all)
-                    _ThemeOption(
-                      theme: t.withTeams(TeamPalette.byId(AppSettings.paletteId)),
-                      selected: AppSettings.themeId == t.id,
-                      onTap: () => _set(() {
-                        AppSettings.themeId = t.id;
-                        AppSettings.applyTheme();
-                      }),
-                    ),
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: SegmentedButton<String>(
+                showSelectedIcon: false,
+                segments: const [
+                  ButtonSegment(value: 'system', icon: Icon(Icons.brightness_auto), label: Text('Ikuti HP')),
+                  ButtonSegment(value: 'light', icon: Icon(Icons.light_mode_outlined), label: Text('Terang')),
+                  ButtonSegment(value: 'dark', icon: Icon(Icons.dark_mode_outlined), label: Text('Gelap')),
                 ],
+                selected: {AppSettings.themeMode},
+                onSelectionChanged: (v) => _set(() {
+                  AppSettings.themeMode = v.first;
+                  AppSettings.applyTheme();
+                }),
               ),
             ),
             const SizedBox(height: 8),
@@ -140,7 +138,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 children: [
                   for (final p in TeamPalette.all)
                     _ThemeOption(
-                      theme: DxTheme.byId(AppSettings.themeId).withTeams(p),
+                      theme: (Theme.of(context).brightness == Brightness.dark ? DxTheme.pccGelap : DxTheme.pcc)
+                          .withTeams(p),
                       label: p.label,
                       selected: AppSettings.paletteId == p.id,
                       onTap: () => _set(() {

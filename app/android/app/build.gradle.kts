@@ -28,6 +28,22 @@ android {
         versionName = flutter.versionName
     }
 
+    // Dua versi dari kode yang sama:
+    // - skor: Skor PCC biasa (id lama, rilis "apk-terbaru").
+    // - turnamen: Skor PCC + menu Turnamen, id sendiri supaya bisa dipasang berdampingan.
+    flavorDimensions += "versi"
+    productFlavors {
+        create("skor") {
+            dimension = "versi"
+            manifestPlaceholders["appLabel"] = "Skor PCC"
+        }
+        create("turnamen") {
+            dimension = "versi"
+            applicationIdSuffix = ".turnamen"
+            manifestPlaceholders["appLabel"] = "Skor PCC Turnamen"
+        }
+    }
+
     // Kunci rilis (upload key) dibaca dari variabel lingkungan yang diisi CI
     // dari GitHub Secrets. Tanpa kunci, build release memakai kunci debug.
     val releaseKeystore = System.getenv("ANDROID_KEYSTORE_PATH")?.let { file(it) }

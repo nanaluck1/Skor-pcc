@@ -1,6 +1,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Turnamen dan Daftar Pemain bersama diambil dari server portal PCC. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <application
-        android:label="Skor PCC"
+        android:label="${appLabel}"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity
