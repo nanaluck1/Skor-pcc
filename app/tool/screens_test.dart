@@ -13,6 +13,7 @@ import 'package:skor_pcc/app/stores.dart';
 import 'package:skor_pcc/app/theme.dart';
 import 'package:skor_pcc/features/new_match/new_match_screen.dart';
 import 'package:skor_pcc/features/scoreboard/scoreboard_screen.dart';
+import 'package:skor_pcc/features/share/share_image.dart';
 import 'package:skor_pcc/main.dart';
 import 'package:skor_pcc/rules/rules.dart';
 
@@ -113,4 +114,37 @@ void main() {
   });
   // ignore: unused_local_variable
   final _ = AppSettings.themeId;
+
+  testWidgets('gambar share (render di luar layar)', (t) async {
+    final m = Match.replay(RuleSet.orado(), const [
+      RoundScored(Team.a, 101),
+      NextSetStarted(),
+      RoundScored(Team.b, 60),
+      ViolationCommitted(code: 'WRONG', offender: Team.a),
+      RoundScored(Team.b, 16),
+      NextSetStarted(),
+      RoundScored(Team.a, 40),
+      RoundScored(Team.b, 23),
+    ]);
+    await t.pumpWidget(const SizedBox());
+    await t.runAsync(() async {
+      final data = File('assets/brand/icon-app.png').readAsBytesSync();
+      final codec = await ui.instantiateImageCodec(data, targetWidth: 160);
+      final logo = (await codec.getNextFrame()).image;
+      final png = await renderWidgetToPng(
+        ShareCard(
+          state: m.state,
+          rules: m.rules,
+          names: const TeamNames(a: 'Hendra / Udin', b: 'Asep / Jajang'),
+          date: DateTime(2026, 12, 9),
+          logo: logo,
+        ),
+        view: t.view,
+        size: shareCardSize,
+      );
+      File('build/screens/share.png')
+        ..createSync(recursive: true)
+        ..writeAsBytesSync(png);
+    });
+  });
 }

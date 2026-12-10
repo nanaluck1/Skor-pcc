@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:skor_pcc/app/match_controller.dart';
 import 'package:skor_pcc/app/theme.dart';
+import 'package:skor_pcc/features/share/share_image.dart';
 import 'package:skor_pcc/main.dart';
 import 'package:skor_pcc/rules/rules.dart';
 
@@ -193,5 +194,30 @@ void main() {
     expect(find.text('Putaran 2 dari 7'), findsOneWidget);
     final saved = await MatchController.loadSaved();
     expect(saved!.rules.byBalak, isTrue);
+  });
+
+  testWidgets('gambar share memuat nama, mode, dan rincian set', (tester) async {
+    final m = Match.replay(RuleSet.pordi(), const [RoundScored(Team.a, 7), NextSetStarted(), RoundScored(Team.b, 3)]);
+    tester.view.physicalSize = const Size(1080, 1350);
+    tester.view.devicePixelRatio = 2;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      Directionality(
+        textDirection: TextDirection.ltr,
+        child: ShareCard(
+          state: m.state,
+          rules: m.rules,
+          names: const TeamNames(a: 'Merah', b: 'Biru'),
+          date: DateTime(2026, 12, 9),
+        ),
+      ),
+    );
+    expect(find.text('PORDI 7'), findsOneWidget);
+    expect(find.text('Rabu, 9 Desember 2026'), findsOneWidget);
+    expect(find.text('UNGGUL'), findsOneWidget);
+    expect(find.text('Set 1'), findsOneWidget);
+    expect(find.text('Set 2'), findsOneWidget);
+    expect(find.text('berjalan'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 }

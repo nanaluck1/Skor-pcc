@@ -1,12 +1,12 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:share_plus/share_plus.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
 import '../../app/match_controller.dart';
 import '../../app/stores.dart';
 import '../../app/theme.dart';
 import '../../rules/rules.dart';
+import '../share/share_image.dart';
 import 'score_input_sheet.dart';
 import 'widgets.dart';
 
@@ -246,7 +246,7 @@ class _ScoreboardScreenState extends State<ScoreboardScreen> {
   }
 
   void _share() {
-    SharePlus.instance.share(ShareParams(text: shareText(c.state, c.rules, c.names)));
+    shareMatch(context, state: c.state, rules: c.rules, names: c.names);
   }
 
   Future<void> _toggleFullscreen() async {

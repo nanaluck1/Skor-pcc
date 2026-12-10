@@ -96,6 +96,9 @@ String formatDateTimeShort(DateTime d) =>
 
 const _weekdays = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'];
 
+/// Contoh: Selasa, 9 Desember 2026.
+String formatDayDate(DateTime d) => '${_weekdays[d.weekday - 1]}, ${formatDate(d)}';
+
 /// Teks rekap untuk dibagikan ke WhatsApp.
 String shareText(MatchState s, RuleSet rules, TeamNames names, {DateTime? date}) {
   final d = date ?? DateTime.now();
@@ -104,7 +107,7 @@ String shareText(MatchState s, RuleSet rules, TeamNames names, {DateTime? date})
   final b = StringBuffer()
     ..writeln('🎲 *SKOR PCC*')
     ..writeln(rules.title)
-    ..writeln('📅 ${_weekdays[d.weekday - 1]}, ${formatDate(d)}')
+    ..writeln('📅 ${formatDayDate(d)}')
     ..writeln()
     ..writeln('🔸 *$a*  vs  🔹 *$bName*')
     ..writeln();

@@ -1,9 +1,9 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:share_plus/share_plus.dart';
 
 import '../../app/stores.dart';
 import '../../app/theme.dart';
 import '../../rules/rules.dart';
+import '../share/share_image.dart';
 
 /// Daftar pertandingan yang sudah selesai.
 class HistoryScreen extends StatefulWidget {
@@ -154,7 +154,7 @@ class HistoryDetailScreen extends StatelessWidget {
     final m = entry.match;
     final s = m.state;
     final recap = s.setRecap;
-    void share() => SharePlus.instance.share(ShareParams(text: shareText(s, m.rules, m.names, date: m.startedAt)));
+    void share() => shareMatch(context, state: s, rules: m.rules, names: m.names, date: m.startedAt);
     return Scaffold(
       appBar: AppBar(
         title: const Text('Rincian pertandingan'),
