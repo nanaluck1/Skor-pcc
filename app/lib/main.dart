@@ -27,12 +27,14 @@ class SkorPccApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ValueListenableBuilder<DxTheme>(
-      valueListenable: themeNotifier,
-      builder: (_, t, _) => MaterialApp(
+    return ListenableBuilder(
+      listenable: Listenable.merge([themeNotifier, darkThemeNotifier, themeModeNotifier]),
+      builder: (_, _) => MaterialApp(
         title: kTurnamen ? 'Skor PCC Turnamen' : 'Skor PCC',
         debugShowCheckedModeBanner: false,
-        theme: buildTheme(t),
+        theme: buildTheme(themeNotifier.value),
+        darkTheme: buildTheme(darkThemeNotifier.value),
+        themeMode: themeModeNotifier.value,
         home: const HomeScreen(),
       ),
     );

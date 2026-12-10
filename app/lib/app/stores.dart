@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart' show ThemeMode;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'match_controller.dart';
@@ -99,7 +100,7 @@ abstract final class AppSettings {
   static const _screenKey = 'pcc_set_screen_on';
   static const _hapticKey = 'pcc_set_haptic';
   static const _targetKey = 'pcc_set_default_target';
-  static const _themeKey = 'pcc_set_theme';
+  static const _modeKey = 'pcc_set_theme_mode';
   static const _paletteKey = 'pcc_set_team_colors';
 
   static bool keepScreenOn = true;
@@ -108,7 +109,9 @@ abstract final class AppSettings {
 
   /// Nilai [defaultTarget] untuk mode Balak 0–6.
   static const balakCycleTarget = 0;
-  static String themeId = DxTheme.pcc.id;
+
+  /// 'system' (ikuti HP, bawaan), 'light', atau 'dark'.
+  static String themeMode = 'system';
   static String paletteId = TeamPalette.merahBiru.id;
 
   static Future<void> load() async {
@@ -116,7 +119,8 @@ abstract final class AppSettings {
     keepScreenOn = prefs.getBool(_screenKey) ?? true;
     haptics = prefs.getBool(_hapticKey) ?? true;
     defaultTarget = prefs.getInt(_targetKey) ?? 101;
-    themeId = prefs.getString(_themeKey) ?? DxTheme.pcc.id;
+    final m = prefs.getString(_modeKey);
+    themeMode = m == 'light' || m == 'dark' ? m! : 'system';
     paletteId = prefs.getString(_paletteKey) ?? TeamPalette.merahBiru.id;
     applyTheme();
   }
@@ -126,7 +130,7 @@ abstract final class AppSettings {
     await prefs.setBool(_screenKey, keepScreenOn);
     await prefs.setBool(_hapticKey, haptics);
     await prefs.setInt(_targetKey, defaultTarget);
-    await prefs.setString(_themeKey, themeId);
+    await prefs.setString(_modeKey, themeMode);
     await prefs.setString(_paletteKey, paletteId);
   }
 
@@ -134,7 +138,13 @@ abstract final class AppSettings {
   static void applyTheme() {
     final p = TeamPalette.byId(paletteId);
     paletteNotifier.value = p;
-    themeNotifier.value = DxTheme.byId(themeId).withTeams(p);
+    themeNotifier.value = DxTheme.pcc.withTeams(p);
+    darkThemeNotifier.value = DxTheme.pccGelap.withTeams(p);
+    themeModeNotifier.value = switch (themeMode) {
+      'light' => ThemeMode.light,
+      'dark' => ThemeMode.dark,
+      _ => ThemeMode.system,
+    };
   }
 
   /// Getar ringan bila diaktifkan.
