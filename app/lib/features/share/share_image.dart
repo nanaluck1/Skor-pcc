@@ -11,8 +11,9 @@ import '../../rules/rules.dart';
 /// Ukuran gambar share (logis). Disimpan 2x: 1080 × 1350, pas untuk WhatsApp.
 const shareCardSize = Size(540, 675);
 
-/// Bagikan rekap pertandingan: gambar papan skor + teks rekap sebagai keterangan.
-/// Bila gambar gagal dibuat, tetap membagikan teks.
+enum ShareKind { image, text }
+
+/// Bagikan rekap pertandingan. Pencatat memilih dulu: gambar papan skor atau teks rekap.
 Future<void> shareMatch(
   BuildContext context, {
   required MatchState state,
@@ -20,11 +21,42 @@ Future<void> shareMatch(
   required TeamNames names,
   DateTime? date,
 }) async {
+  final kind = await showModalBottomSheet<ShareKind>(
+    context: context,
+    showDragHandle: true,
+    builder: (ctx) => SafeArea(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Padding(
+            padding: EdgeInsets.fromLTRB(16, 0, 16, 8),
+            child: Text('Bagikan skor sebagai', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+          ),
+          ListTile(
+            leading: const Icon(Icons.image_outlined),
+            title: const Text('Gambar'),
+            subtitle: const Text('Papan skor PCC dan rincian tiap set'),
+            onTap: () => Navigator.pop(ctx, ShareKind.image),
+          ),
+          ListTile(
+            leading: const Icon(Icons.notes),
+            title: const Text('Teks'),
+            subtitle: const Text('Rekap lengkap, termasuk pelanggaran'),
+            onTap: () => Navigator.pop(ctx, ShareKind.text),
+          ),
+          const SizedBox(height: 8),
+        ],
+      ),
+    ),
+  );
+  if (kind == null || !context.mounted) return;
   final d = date ?? DateTime.now();
-  final text = shareText(state, rules, names, date: d);
+  if (kind == ShareKind.text) {
+    await SharePlus.instance.share(ShareParams(text: shareText(state, rules, names, date: d)));
+    return;
+  }
   final t = context.dx;
   final view = View.of(context);
-  List<XFile> files = const [];
   try {
     final logo = await _loadLogo();
     final png = await renderWidgetToPng(
@@ -33,11 +65,17 @@ Future<void> shareMatch(
       size: shareCardSize,
       pixelRatio: 2,
     );
-    files = [XFile.fromData(png, mimeType: 'image/png', name: 'skor-pcc.png')];
+    await SharePlus.instance.share(
+      ShareParams(
+        files: [XFile.fromData(png, mimeType: 'image/png', name: 'skor-pcc.png')],
+      ),
+    );
   } catch (_) {
-    // Gambar gagal dibuat: bagikan teks saja.
+    if (context.mounted) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('Gambar gagal dibuat. Coba bagikan sebagai teks.')));
+    }
   }
-  await SharePlus.instance.share(ShareParams(text: text, files: files.isEmpty ? null : files));
 }
 
 Future<ui.Image> _loadLogo() async {

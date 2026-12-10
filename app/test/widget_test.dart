@@ -220,4 +220,22 @@ void main() {
     expect(find.text('berjalan'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('bagikan menawarkan pilihan gambar atau teks', (tester) async {
+    final m = Match.replay(RuleSet.orado(), const [RoundScored(Team.a, 20)]);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (ctx) => TextButton(
+            onPressed: () => shareMatch(ctx, state: m.state, rules: m.rules, names: const TeamNames()),
+            child: const Text('Bagikan'),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Bagikan'));
+    await tester.pumpAndSettle();
+    expect(find.text('Gambar'), findsOneWidget);
+    expect(find.text('Teks'), findsOneWidget);
+  });
 }
