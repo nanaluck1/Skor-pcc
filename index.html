@@ -991,6 +991,141 @@ footer.credit .credit-by::before{content:"";width:7px;height:7px;border-radius:5
   .kp-actions .btn{min-height:44px}
 }
 
+/* =====================================================================
+   PENYEMPURNAAN UI TAHAP 2 — Papan skor & layar penuh
+   Hanya tampilan: ID, data-action & logika tidak diubah.
+   ===================================================================== */
+.appbar{padding-top:env(safe-area-inset-top,0px)}
+body{padding-bottom:var(--safe-b)}
+
+/* Urutan papan skor (mode biasa): judul → papan → tombol operator → share → riwayat */
+.skor-inner{display:flex;flex-direction:column;gap:12px}
+body:not(.landscape-fs) #skorTopWrapper{display:contents}
+body:not(.landscape-fs) .score-title-row{order:1}
+body:not(.landscape-fs) #scoreboardArenaGrid{order:2}
+body:not(.landscape-fs) .score-tools{order:3}
+body:not(.landscape-fs) #scoreShareBtn{order:4;margin-top:0}
+body:not(.landscape-fs) #scoreHistoryCard{order:5;margin-top:0 !important}
+
+/* Baris judul: judul + target sejajar, pilihan mode selebar layar */
+.score-title-row{display:grid !important;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px 10px}
+.score-title-row > .row{display:contents}
+.score-title{font-size:24px;grid-column:1;grid-row:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#targetScoreSelect{grid-column:2;grid-row:1;min-height:44px;font-size:14px;padding:6px 32px 6px 12px}
+#skorModeSwitchGroup{grid-column:1/-1;grid-row:2;display:grid;grid-template-columns:1fr 1fr;width:100%;justify-self:stretch}
+#skorModeSwitchGroup button{justify-content:center;min-height:44px;font-size:15px;letter-spacing:.3px;padding:8px 10px}
+@media (min-width:640px){
+  .score-title-row{grid-template-columns:auto auto minmax(0,1fr)}
+  #skorModeSwitchGroup{grid-column:3;grid-row:1;max-width:340px;justify-self:end}
+}
+
+/* Tombol operator di bawah papan (dekat jempol). Reset dibuat sekunder & dipisah dari Undo */
+.score-tools{display:grid !important;grid-template-columns:1.2fr 1.25fr .95fr;gap:8px}
+.score-tools .btn{width:100%;min-height:52px;font-size:15px;padding:6px 10px;justify-content:center}
+.score-tools #btnUndo{--bg:var(--ink);--fg:#fff;--bd:#000;grid-column:1;grid-row:1;font-size:16px}
+.score-tools #btnUndo svg.ic{color:var(--gold);width:20px;height:20px}
+.score-tools #btnFullscreen{--bg:#fff;--fg:var(--text);--bd:var(--line);grid-column:2;grid-row:1}
+.score-tools .btn-danger-outline{grid-column:3;grid-row:1;font-size:14px;--bg:transparent;--bd:var(--red-100);padding:6px 4px}
+@media (min-width:640px){.score-tools{display:flex !important;justify-content:center}.score-tools .btn{width:auto;flex:0 0 auto;padding:0 22px}}
+.score-share{min-height:50px}
+
+/* Strip status: set berjalan + balak (lebih ringkas, angka skor tetap paling dominan) */
+body.pordi-score-mode #balakStatusCard{display:flex !important}
+body.pordi-score-mode #balakInfoGroup{display:none !important}
+body:not(.landscape-fs) #balakStatusCard{flex-direction:row;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;min-height:76px}
+body:not(.landscape-fs).pordi-score-mode #balakStatusCard{justify-content:center;min-height:0;padding:10px 16px}
+body:not(.landscape-fs) #balakStatusCard .balak-info{gap:12px;justify-content:flex-end}
+body:not(.landscape-fs) #balakStatusCard .domino{width:32px;height:58px;padding:4px;border-radius:8px;border-width:1.5px}
+body:not(.landscape-fs) #balakStatusCard .pip-half{height:22px}
+body:not(.landscape-fs) #balakStatusCard .pip-half span{width:5px;height:5px}
+body:not(.landscape-fs) #balakStatusCard .balak-now{gap:2px}
+body:not(.landscape-fs) #balakStatusCard .bn-label{font-size:11px;letter-spacing:1.4px}
+body:not(.landscape-fs) #balakStatusCard .bn-val{font-size:32px}
+.bs-now{font-size:22px;padding:8px 14px 6px;gap:8px;letter-spacing:1.2px}
+.bs-now small{font-size:15px;opacity:.8}
+body:not(.landscape-fs) .bs-now{align-self:center}
+
+/* Rekap skor per set: sekarang di bawah kartu pasangan (mode biasa) / kolom tengah (layar penuh).
+   Satu tampilan untuk ORADO & PORDI, tabel lama PORDI di Riwayat tidak ditampilkan dobel. */
+#setRecapBox{display:none !important}
+.bs-hist{background:var(--ink);border:1px solid #000;border-radius:var(--r-lg);padding:8px 12px 6px;max-width:none}
+#scoreboardArenaGrid > .bs-hist{grid-column:1/-1}
+.bs-title{text-align:left;color:#bdb6aa}
+.bs-row{font-size:13px;padding:6px 2px}
+.bs-sc{font-size:20px}
+
+/* Kartu pasangan */
+.team{border-width:2px;box-shadow:0 1px 2px rgba(20,20,22,.05),0 8px 22px -14px rgba(20,20,22,.35)}
+.team-head{padding:8px;gap:6px}
+.team-name{font-size:15px;min-height:40px}
+.team-name::placeholder{color:#fff;opacity:.9}
+.team-name[readonly]{border-style:solid;border-color:rgba(255,255,255,.28);background-color:rgba(0,0,0,.2)}
+@media (max-width:480px){
+  body .team-name[readonly]{padding:7px 7px;border-style:solid;border-color:rgba(255,255,255,.3)}
+  body .team-head{padding:6px;gap:5px}
+  body .team-sets{min-width:34px;padding:3px 5px}
+  body .team-sets small{font-size:9px;letter-spacing:.8px}
+  body .team-sets b{font-size:21px}
+}
+@media (max-width:370px){
+  .score-title{font-size:20px}
+  #targetScoreSelect{font-size:13px;padding:6px 28px 6px 10px}
+  .score-tools .btn{font-size:14px;gap:5px;padding:6px 4px}
+}
+.team-sets{min-width:44px;padding:4px 7px;background:rgba(0,0,0,.32)}
+.team-sets small{font-size:10px;letter-spacing:1.2px;opacity:.9}
+.team-sets b{font-size:24px;line-height:1}
+.team-card-body{min-height:196px;padding:14px 8px 14px;gap:6px}
+@media (hover:hover){.team-score-num:hover,.team.b .team-score-num:hover{background:transparent}}
+.team-score-num{transition:transform .08s}
+.team-rem-pill,.team.b .team-rem-pill{background:none;padding:0;border-radius:0;font-size:13px;font-weight:700;color:var(--muted)}
+.lead-tag{font-size:11.5px;padding:4px 10px}
+.vio-pill{font-size:11.5px}
+
+/* HP mendatar tanpa layar penuh: tiga kolom seperti layar penuh agar skor tetap terlihat */
+@media (orientation:landscape) and (max-height:560px){
+  body:not(.landscape-fs) #scoreboardArenaGrid{grid-template-columns:1fr minmax(170px,26vw) 1fr;grid-template-rows:auto 1fr;gap:10px}
+  body:not(.landscape-fs) #teamACard{grid-column:1;grid-row:1/3}
+  body:not(.landscape-fs) #teamBCard{grid-column:3;grid-row:1/3}
+  body:not(.landscape-fs) #balakStatusCard{grid-column:2;grid-row:1;flex-direction:column;justify-content:center;padding:10px}
+  body:not(.landscape-fs) #balakStatusCard .balak-info{justify-content:center}
+  body:not(.landscape-fs) #scoreboardArenaGrid > .bs-hist{grid-column:2;grid-row:2;align-self:start}
+  body:not(.landscape-fs) .team-card-body{min-height:0}
+}
+
+/* ---------- LAYAR PENUH = MODE PENONTON ---------- */
+body.landscape-fs #skor-orado{padding:max(8px,env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) max(8px,env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px))}
+body.landscape-fs .skor-inner{gap:8px}
+body.landscape-fs #skorTopWrapper{gap:10px}
+body.landscape-fs .score-title-row{display:flex !important}
+body.landscape-fs .score-title{font-size:20px;letter-spacing:.4px;color:var(--ink)}
+body.landscape-fs #targetScoreSelect,body.landscape-fs #scoreShareBtn{display:none !important}
+body.landscape-fs .score-tools{display:flex !important;gap:6px;flex:none}
+body.landscape-fs .score-tools .btn{width:auto;min-height:38px;padding:4px 12px;font-size:13px;flex:0 0 auto}
+body.landscape-fs .score-tools .btn-danger-outline{font-size:0;gap:0;padding:4px 10px;min-width:0;margin-left:10px}
+body.landscape-fs .score-tools .btn-danger-outline svg.ic{width:18px;height:18px}
+body.landscape-fs #scoreboardArenaGrid,
+body.landscape-fs.pordi-score-mode #scoreboardArenaGrid{grid-template-columns:1fr clamp(170px,24vw,240px) 1fr;grid-template-rows:min-content minmax(0,1fr);gap:10px}
+body.landscape-fs #teamACard{grid-column:1;grid-row:1/3}
+body.landscape-fs #teamBCard,body.landscape-fs.pordi-score-mode #teamBCard{grid-column:3;grid-row:1/3}
+body.landscape-fs #balakStatusCard{grid-column:2;grid-row:1;align-self:stretch}
+body.landscape-fs #scoreboardArenaGrid > .bs-hist{align-self:stretch}
+body.landscape-fs #scoreboardArenaGrid > .bs-hist{grid-column:2;grid-row:2;min-height:0;display:flex;flex-direction:column}
+body.landscape-fs #scoreboardArenaGrid > .bs-hist.hidden{display:none !important}
+body.landscape-fs.pordi-score-mode #balakStatusCard{justify-content:center}
+body.landscape-fs.pordi-score-mode .bs-now{font-size:clamp(18px,6.5vh,28px);padding:8px 16px 6px}
+body.landscape-fs .team-score-num,
+body.landscape-fs.pordi-score-mode .team-score-num{font-size:min(56vh, calc((100vw - 300px) / 3));line-height:.84}
+body.landscape-fs .team-head{padding:6px 8px}
+body.landscape-fs .team-name{font-size:17px;min-height:40px}
+body.landscape-fs .team-sets b{font-size:26px}
+body.landscape-fs .team-rem-pill{font-size:clamp(13px,3.4vh,17px)}
+body.landscape-fs .team-card-body{min-height:0}
+@media (orientation:portrait){
+  body.landscape-fs .team-score-num,
+  body.landscape-fs.pordi-score-mode .team-score-num{font-size:min(56vw, calc((100vh - 300px) / 3))}
+}
+
   </style>
 </head>
 <body>
@@ -1099,7 +1234,6 @@ footer.credit .credit-by::before{content:"";width:7px;height:7px;border-radius:5
               <p class="balak-now"><span class="bn-label">Jalan :</span> <span id="currentBalakLabel" class="bn-val">Balak 0</span></p>
             </div>
           </div>
-          <div id="balakSetHist" class="bs-hist hidden" aria-label="Pemenang set sebelumnya"></div>
           <div id="balakButtonsGroup" class="balak-btns balak-legacy" aria-hidden="true">
             <button type="button" class="btn btn-sm btn-dark-soft" style="color:var(--gold)" data-action="draw-round">Seri (+1)</button>
             <button type="button" class="btn btn-sm btn-dark-soft" data-action="jump-balak-zero">Ke Balak 0</button>
@@ -1135,6 +1269,9 @@ footer.credit .credit-by::before{content:"";width:7px;height:7px;border-radius:5
             <span class="tap-hint">Ketuk angka untuk input</span>
           </div>
         </div>
+
+        <!-- Rekap skor per set (dipindah dari kotak balak agar papan skor lebih ringkas) -->
+        <div id="balakSetHist" class="bs-hist hidden" aria-label="Pemenang set sebelumnya"></div>
       </div>
 
       <button type="button" id="scoreShareBtn" class="btn btn-green btn-block score-share" data-action="share-score-wa"><svg class="ic"><use href="#i-chat"/></svg>Bagikan Skor ke WA</button>
