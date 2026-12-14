@@ -991,6 +991,231 @@ footer.credit .credit-by::before{content:"";width:7px;height:7px;border-radius:5
   .kp-actions .btn{min-height:44px}
 }
 
+/* =====================================================================
+   PENYEMPURNAAN UI TAHAP 2 — Papan skor & layar penuh
+   Hanya tampilan: ID, data-action & logika tidak diubah.
+   ===================================================================== */
+.appbar{padding-top:env(safe-area-inset-top,0px)}
+body{padding-bottom:var(--safe-b)}
+
+/* Urutan papan skor (mode biasa): judul → papan → tombol operator → share → riwayat */
+.skor-inner{display:flex;flex-direction:column;gap:12px}
+body:not(.landscape-fs) #skorTopWrapper{display:contents}
+body:not(.landscape-fs) .score-title-row{order:1}
+body:not(.landscape-fs) #scoreboardArenaGrid{order:2}
+body:not(.landscape-fs) .score-tools{order:3}
+body:not(.landscape-fs) #scoreShareBtn{order:4;margin-top:0}
+body:not(.landscape-fs) #scoreHistoryCard{order:5;margin-top:0 !important}
+
+/* Baris judul: judul + target sejajar, pilihan mode selebar layar */
+.score-title-row{display:grid !important;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px 10px}
+.score-title-row > .row{display:contents}
+.score-title{font-size:24px;grid-column:1;grid-row:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#targetScoreSelect{grid-column:2;grid-row:1;min-height:44px;font-size:14px;padding:6px 32px 6px 12px}
+#skorModeSwitchGroup{grid-column:1/-1;grid-row:2;display:grid;grid-template-columns:1fr 1fr;width:100%;justify-self:stretch}
+#skorModeSwitchGroup button{justify-content:center;min-height:44px;font-size:15px;letter-spacing:.3px;padding:8px 10px}
+@media (min-width:640px){
+  .score-title-row{grid-template-columns:auto auto minmax(0,1fr)}
+  #skorModeSwitchGroup{grid-column:3;grid-row:1;max-width:340px;justify-self:end}
+}
+
+/* Tombol operator di bawah papan (dekat jempol). Reset dibuat sekunder & dipisah dari Undo */
+.score-tools{display:grid !important;grid-template-columns:1.2fr 1.25fr .95fr;gap:8px}
+.score-tools .btn{width:100%;min-height:52px;font-size:15px;padding:6px 10px;justify-content:center}
+.score-tools #btnUndo{--bg:var(--ink);--fg:#fff;--bd:#000;grid-column:1;grid-row:1;font-size:16px}
+.score-tools #btnUndo svg.ic{color:var(--gold);width:20px;height:20px}
+.score-tools #btnFullscreen{--bg:#fff;--fg:var(--text);--bd:var(--line);grid-column:2;grid-row:1}
+.score-tools .btn-danger-outline{grid-column:3;grid-row:1;font-size:14px;--bg:transparent;--bd:var(--red-100);padding:6px 4px}
+@media (min-width:640px){.score-tools{display:flex !important;justify-content:center}.score-tools .btn{width:auto;flex:0 0 auto;padding:0 22px}}
+.score-share{min-height:50px}
+
+/* Strip status: set berjalan + balak (lebih ringkas, angka skor tetap paling dominan) */
+body.pordi-score-mode #balakStatusCard{display:flex !important}
+body.pordi-score-mode #balakInfoGroup{display:none !important}
+body:not(.landscape-fs) #balakStatusCard{flex-direction:row;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;min-height:76px}
+body:not(.landscape-fs).pordi-score-mode #balakStatusCard{justify-content:center;min-height:0;padding:10px 16px}
+body:not(.landscape-fs) #balakStatusCard .balak-info{gap:12px;justify-content:flex-end}
+body:not(.landscape-fs) #balakStatusCard .domino{width:32px;height:58px;padding:4px;border-radius:8px;border-width:1.5px}
+body:not(.landscape-fs) #balakStatusCard .pip-half{height:22px}
+body:not(.landscape-fs) #balakStatusCard .pip-half span{width:5px;height:5px}
+body:not(.landscape-fs) #balakStatusCard .balak-now{gap:2px}
+body:not(.landscape-fs) #balakStatusCard .bn-label{font-size:11px;letter-spacing:1.4px}
+body:not(.landscape-fs) #balakStatusCard .bn-val{font-size:32px}
+.bs-now{font-size:22px;padding:8px 14px 6px;gap:8px;letter-spacing:1.2px}
+.bs-now small{font-size:15px;opacity:.8}
+body:not(.landscape-fs) .bs-now{align-self:center}
+
+/* Rekap skor per set: sekarang di bawah kartu pasangan (mode biasa) / kolom tengah (layar penuh).
+   Satu tampilan untuk ORADO & PORDI, tabel lama PORDI di Riwayat tidak ditampilkan dobel. */
+#setRecapBox{display:none !important}
+.bs-hist{background:var(--ink);border:1px solid #000;border-radius:var(--r-lg);padding:8px 12px 6px;max-width:none}
+#scoreboardArenaGrid > .bs-hist{grid-column:1/-1}
+.bs-title{text-align:left;color:#bdb6aa}
+.bs-row{font-size:13px;padding:6px 2px}
+.bs-sc{font-size:20px}
+
+/* Kartu pasangan */
+.team{border-width:2px;box-shadow:0 1px 2px rgba(20,20,22,.05),0 8px 22px -14px rgba(20,20,22,.35)}
+.team-head{padding:8px;gap:6px}
+.team-name{font-size:15px;min-height:40px}
+.team-name::placeholder{color:#fff;opacity:.9}
+.team-name[readonly]{border-style:solid;border-color:rgba(255,255,255,.28);background-color:rgba(0,0,0,.2)}
+@media (max-width:480px){
+  body .team-name[readonly]{padding:7px 7px;border-style:solid;border-color:rgba(255,255,255,.3)}
+  body .team-head{padding:6px;gap:5px}
+  body .team-sets{min-width:34px;padding:3px 5px}
+  body .team-sets small{font-size:9px;letter-spacing:.8px}
+  body .team-sets b{font-size:21px}
+}
+@media (max-width:370px){
+  .score-title{font-size:20px}
+  #targetScoreSelect{font-size:13px;padding:6px 28px 6px 10px}
+  .score-tools .btn{font-size:14px;gap:5px;padding:6px 4px}
+}
+.team-sets{min-width:44px;padding:4px 7px;background:rgba(0,0,0,.32)}
+.team-sets small{font-size:10px;letter-spacing:1.2px;opacity:.9}
+.team-sets b{font-size:24px;line-height:1}
+.team-card-body{min-height:196px;padding:14px 8px 14px;gap:6px}
+@media (hover:hover){.team-score-num:hover,.team.b .team-score-num:hover{background:transparent}}
+.team-score-num{transition:transform .08s}
+.team-rem-pill,.team.b .team-rem-pill{background:none;padding:0;border-radius:0;font-size:13px;font-weight:700;color:var(--muted)}
+.lead-tag{font-size:11.5px;padding:4px 10px}
+.vio-pill{font-size:11.5px}
+
+/* HP mendatar tanpa layar penuh: tiga kolom seperti layar penuh agar skor tetap terlihat */
+@media (orientation:landscape) and (max-height:560px){
+  body:not(.landscape-fs) #scoreboardArenaGrid{grid-template-columns:1fr minmax(170px,26vw) 1fr;grid-template-rows:auto 1fr;gap:10px}
+  body:not(.landscape-fs) #teamACard{grid-column:1;grid-row:1/3}
+  body:not(.landscape-fs) #teamBCard{grid-column:3;grid-row:1/3}
+  body:not(.landscape-fs) #balakStatusCard{grid-column:2;grid-row:1;flex-direction:column;justify-content:center;padding:10px}
+  body:not(.landscape-fs) #balakStatusCard .balak-info{justify-content:center}
+  body:not(.landscape-fs) #scoreboardArenaGrid > .bs-hist{grid-column:2;grid-row:2;align-self:start}
+  body:not(.landscape-fs) .team-card-body{min-height:0}
+}
+
+/* ---------- LAYAR PENUH = MODE PENONTON ---------- */
+body.landscape-fs #skor-orado{padding:max(8px,env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) max(8px,env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px))}
+body.landscape-fs .skor-inner{gap:8px}
+body.landscape-fs #skorTopWrapper{gap:10px}
+body.landscape-fs .score-title-row{display:flex !important}
+body.landscape-fs .score-title{font-size:20px;letter-spacing:.4px;color:var(--ink)}
+body.landscape-fs #targetScoreSelect,body.landscape-fs #scoreShareBtn{display:none !important}
+body.landscape-fs .score-tools{display:flex !important;gap:6px;flex:none}
+body.landscape-fs .score-tools .btn{width:auto;min-height:38px;padding:4px 12px;font-size:13px;flex:0 0 auto}
+body.landscape-fs .score-tools .btn-danger-outline{font-size:0;gap:0;padding:4px 10px;min-width:0;margin-left:10px}
+body.landscape-fs .score-tools .btn-danger-outline svg.ic{width:18px;height:18px}
+body.landscape-fs #scoreboardArenaGrid,
+body.landscape-fs.pordi-score-mode #scoreboardArenaGrid{grid-template-columns:1fr clamp(170px,24vw,240px) 1fr;grid-template-rows:min-content minmax(0,1fr);gap:10px}
+body.landscape-fs #teamACard{grid-column:1;grid-row:1/3}
+body.landscape-fs #teamBCard,body.landscape-fs.pordi-score-mode #teamBCard{grid-column:3;grid-row:1/3}
+body.landscape-fs #balakStatusCard{grid-column:2;grid-row:1;align-self:stretch}
+body.landscape-fs #scoreboardArenaGrid > .bs-hist{align-self:stretch}
+body.landscape-fs #scoreboardArenaGrid > .bs-hist{grid-column:2;grid-row:2;min-height:0;display:flex;flex-direction:column}
+body.landscape-fs #scoreboardArenaGrid > .bs-hist.hidden{display:none !important}
+body.landscape-fs.pordi-score-mode #balakStatusCard{justify-content:center}
+body.landscape-fs.pordi-score-mode .bs-now{font-size:clamp(18px,6.5vh,28px);padding:8px 16px 6px}
+body.landscape-fs .team-score-num,
+body.landscape-fs.pordi-score-mode .team-score-num{font-size:min(56vh, calc((100vw - 300px) / 3));line-height:.84}
+body.landscape-fs .team-head{padding:6px 8px}
+body.landscape-fs .team-name{font-size:17px;min-height:40px}
+body.landscape-fs .team-sets b{font-size:26px}
+body.landscape-fs .team-rem-pill{font-size:clamp(13px,3.4vh,17px)}
+body.landscape-fs .team-card-body{min-height:0}
+@media (orientation:portrait){
+  body.landscape-fs .team-score-num,
+  body.landscape-fs.pordi-score-mode .team-score-num{font-size:min(56vw, calc((100vh - 300px) / 3))}
+}
+
+/* =====================================================================
+   PENYEMPURNAAN UI TAHAP 3 — Komponen: format & indikator set, modal,
+   keypad, riwayat, tombol
+   ===================================================================== */
+/* Pilihan format + target (HP: berdampingan, judul disembunyikan karena sudah tampil di strip & tombol mode) */
+#matchFormatSelect{grid-column:2;grid-row:1;min-height:44px;font-size:14px;font-weight:800;padding:6px 30px 6px 12px;width:auto}
+.score-title-row{grid-template-columns:minmax(0,1fr) auto auto}
+#targetScoreSelect{grid-column:3}
+#skorModeSwitchGroup{grid-column:1/-1}
+@media (max-width:480px){
+  body:not(.landscape-fs) .score-title{display:none}
+  body:not(.landscape-fs) .score-title-row{grid-template-columns:1fr 1fr}
+  body:not(.landscape-fs) #matchFormatSelect{grid-column:1;width:100%}
+  body:not(.landscape-fs) #targetScoreSelect{grid-column:2;width:100% !important}
+}
+@media (min-width:640px){
+  .score-title-row{grid-template-columns:auto auto auto minmax(0,1fr)}
+  #skorModeSwitchGroup{grid-column:4}
+}
+body.landscape-fs #matchFormatSelect{display:none !important}
+
+/* Indikator set berformat: nomor set berwarna pemenang */
+.bs-now .sl{white-space:nowrap}
+.sdots{display:inline-flex;gap:5px;align-items:center;align-self:center}
+.sd{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;font-style:normal;font-family:var(--font);font-size:12px;font-weight:800;line-height:1;
+  background:rgba(0,0,0,.12);color:rgba(26,20,0,.55);border:2px solid rgba(26,20,0,.25)}
+.sd.wa{background:var(--red);color:#fff;border-color:var(--red-d)}
+.sd.wb{background:var(--blue);color:#fff;border-color:var(--blue-d)}
+.sd.run{background:#fff;color:#1a1400;border-color:#1a1400}
+.bs-now.match-done{background:#fff;color:var(--ink);box-shadow:0 0 0 2px var(--gold)}
+body.landscape-fs .sd{width:clamp(18px,5vh,26px);height:clamp(18px,5vh,26px);font-size:clamp(10px,2.8vh,13px)}
+.bs-row.final{border-top:1px solid rgba(242,183,5,.45);margin-top:2px;padding-top:7px}
+.bs-row.final .bs-set{color:var(--gold)}
+.bs-row.final .bs-name{color:#fff}
+
+/* Modal pemenang set / pertandingan */
+.match-note{display:flex;flex-direction:column;gap:3px;align-items:center;padding:12px;border-radius:var(--r);background:var(--gold-50);border:1px solid #f3dc8c}
+.match-note small{font-size:11.5px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:#7a5a00}
+.match-note b{font-family:var(--display);font-size:24px;line-height:1.1;letter-spacing:.3px}
+.match-note span{font-size:14px;font-weight:700}
+.match-note.a span{color:var(--red)}.match-note.b span{color:var(--blue)}
+#setWinnerModal .modal-body{gap:10px}
+#setWinnerModal .btn-lg{min-height:52px;font-size:15.5px}
+
+/* Modal umum: tombol nyaman disentuh, area aman bawah */
+.btn{min-height:44px}
+.modal{padding:max(14px,env(safe-area-inset-top,0px)) 14px max(14px,env(safe-area-inset-bottom,0px))}
+.modal-x{width:40px;height:40px}
+#confirmModal .row .btn{min-height:48px;flex:1 1 0}
+#confirmModalBody{font-size:14.5px;line-height:1.45}
+
+/* Keypad: angka tegas, tombol sedikit lebih besar */
+.kp-display{font-style:normal;font-size:72px}
+.kp-display.empty{opacity:.45}
+.kp-pad{gap:8px}
+.kp-pad button{min-height:62px;font-size:32px;color:var(--ink);background:#fff;box-shadow:0 1px 0 rgba(20,20,22,.08)}
+.kp-pad .kp-fn{background:#efe9de;color:#45413b}
+.kp-actions .btn{min-height:54px;font-size:15.5px}
+@media (max-height:640px) and (orientation:portrait){
+  .kp-pad button{min-height:54px;font-size:28px}
+  .kp-display{min-height:70px;font-size:60px}
+}
+
+/* Riwayat: teks tidak terpotong, pemisah antar set */
+#scoreHistoryList{max-height:340px;gap:6px}
+.hist-row span:first-child,.hist-main span{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.35}
+.hist-row.sep{justify-content:center;background:transparent;border:0;border-top:2px dashed #d9cfbb;border-radius:0;padding:10px 4px 2px;margin-top:4px}
+.hist-row.sep .hist-main span{font-size:12px;color:var(--muted);font-weight:700}
+.hist-row.sep .chip{background:var(--ink);color:var(--gold);letter-spacing:.8px}
+.hist-row.setwin{background:var(--gold-50);border-color:#f3dc8c}
+.hist-row.setwin span{font-weight:800;color:var(--ink)}
+.card-title{font-size:16px}
+
+/* Pill set berformat: label + skor set di atas, nomor set di bawah (muat di HP kecil) */
+.bs-now.fmt{flex-wrap:wrap;justify-content:center;align-items:center;row-gap:5px;column-gap:8px;border-radius:14px;padding:7px 12px 7px;font-size:19px;max-width:100%}
+.bs-now.fmt .sdots{order:3;flex-basis:100%;justify-content:center}
+.bs-now.fmt small{white-space:nowrap;font-size:15px}
+body:not(.landscape-fs) #balakStatusCard{min-width:0}
+body:not(.landscape-fs) #balakStatusCard .balak-info{min-width:0;flex:0 1 auto}
+
+body:not(.landscape-fs) #balakStatusCard{padding:10px 12px;gap:10px}
+body:not(.landscape-fs) #balakStatusCard .balak-info{gap:8px}
+body:not(.landscape-fs) #balakStatusCard .bn-val{font-size:clamp(24px,8vw,32px)}
+
+@media (max-width:340px){ body:not(.landscape-fs) #balakStatusCard .domino{display:none} }
+
+/* Notifikasi di atas layar agar tidak menutupi tombol Simpan / Undo di bawah */
+#toastBanner,body.landscape-fs #toastBanner{top:calc(env(safe-area-inset-top,0px) + 12px);bottom:auto;transform:translate(-50%,-10px)}
+#toastBanner.show{transform:translate(-50%,0)}
+
   </style>
 </head>
 <body>
@@ -1065,6 +1290,11 @@ footer.credit .credit-by::before{content:"";width:7px;height:7px;border-radius:5
         <div class="score-title-row">
           <div class="row" style="gap:10px">
             <h2 id="scoreboardMainTitle" class="score-title">Skor ORADO 101</h2>
+            <select id="matchFormatSelect" data-action="change-format" aria-label="Pilih format pertandingan" class="select select-sm">
+              <option value="BEBAS" selected>Set bebas</option>
+              <option value="DUA">2 Set</option>
+              <option value="BO3">Best of 3</option>
+            </select>
             <select id="targetScoreSelect" data-action="change-target" aria-label="Pilih target skor" class="select select-sm" style="width:auto;font-weight:800;color:var(--red)">
               <option value="101" selected>Target 101</option>
               <option value="151">Target 151</option>
@@ -1099,7 +1329,6 @@ footer.credit .credit-by::before{content:"";width:7px;height:7px;border-radius:5
               <p class="balak-now"><span class="bn-label">Jalan :</span> <span id="currentBalakLabel" class="bn-val">Balak 0</span></p>
             </div>
           </div>
-          <div id="balakSetHist" class="bs-hist hidden" aria-label="Pemenang set sebelumnya"></div>
           <div id="balakButtonsGroup" class="balak-btns balak-legacy" aria-hidden="true">
             <button type="button" class="btn btn-sm btn-dark-soft" style="color:var(--gold)" data-action="draw-round">Seri (+1)</button>
             <button type="button" class="btn btn-sm btn-dark-soft" data-action="jump-balak-zero">Ke Balak 0</button>
@@ -1135,6 +1364,9 @@ footer.credit .credit-by::before{content:"";width:7px;height:7px;border-radius:5
             <span class="tap-hint">Ketuk angka untuk input</span>
           </div>
         </div>
+
+        <!-- Rekap skor per set (dipindah dari kotak balak agar papan skor lebih ringkas) -->
+        <div id="balakSetHist" class="bs-hist hidden" aria-label="Pemenang set sebelumnya"></div>
       </div>
 
       <button type="button" id="scoreShareBtn" class="btn btn-green btn-block score-share" data-action="share-score-wa"><svg class="ic"><use href="#i-chat"/></svg>Bagikan Skor ke WA</button>
@@ -1173,11 +1405,13 @@ footer.credit .credit-by::before{content:"";width:7px;height:7px;border-radius:5
   <div class="modal-panel" style="text-align:center">
     <div class="modal-head" style="flex-direction:column;justify-content:center;padding:20px 16px">
       <svg class="ic" style="width:40px;height:40px;color:var(--gold)"><use href="#i-trophy"/></svg>
-      <h3 style="font-family:var(--display);font-size:24px;letter-spacing:.5px;text-transform:uppercase">Set Selesai!</h3>
+      <h3 id="setWinnerTitle" style="font-family:var(--display);font-size:24px;letter-spacing:.5px;text-transform:uppercase">Set Selesai!</h3>
     </div>
     <div class="modal-body">
       <p id="setWinnerMessage" class="b" style="font-size:15px">—</p>
+      <div id="setWinnerMatchNote" class="match-note hidden"></div>
       <button type="button" class="btn btn-red btn-lg btn-block" data-action="confirm-next-set">Lanjut Set Berikutnya (Balak 0)</button>
+      <button type="button" id="setWinnerNewMatchBtn" class="btn btn-dark btn-lg btn-block hidden" data-action="prompt-reset-match">Mulai Pertandingan Baru</button>
       <button type="button" class="btn btn-soft btn-block" data-action="close-modal" data-modal="setWinnerModal">Tutup &amp; lihat papan skor</button>
     </div>
   </div>
@@ -1392,6 +1626,7 @@ footer.credit .credit-by::before{content:"";width:7px;height:7px;border-radius:5
         teamB: { name: '', points: 0, sets: 0 },
         history: [],
         setResults: [], // rekap skor akhir tiap set: {a, b, winner, open}
+        format: 'BEBAS', // format pertandingan: BEBAS (tanpa batas set) | DUA (2 set) | BO3 (best of 3)
         undoStack: []
       };
       let state = (function () {
@@ -1599,6 +1834,8 @@ footer.credit .credit-by::before{content:"";width:7px;height:7px;border-radius:5
         modeOradoBtn.classList.toggle('active', !isPordi);
 
         targetSelect.value = String(s.target);
+        const formatSelect = document.getElementById('matchFormatSelect');
+        if (formatSelect) formatSelect.value = matchFormat();
 
         const dominoBox = document.getElementById('dominoStoneVisual');
         const bVal = ((Number(s.balak) || 0) % 7 + 7) % 7;
@@ -1678,7 +1915,7 @@ footer.credit .credit-by::before{content:"";width:7px;height:7px;border-radius:5
                   : item.type === 'B' ? 'chip-blue'
                   : item.type === 'PENALTY_A' || item.type === 'PENALTY_B' ? 'chip-orange'
                   : 'chip-muted';
-              const rowCls = item.type === 'A' ? ' a' : item.type === 'B' ? ' b' : /PENALTY/.test(item.type) ? ' pen' : '';
+              const rowCls = (item.type === 'A' ? ' a' : item.type === 'B' ? ' b' : /PENALTY/.test(item.type) ? ' pen' : '') + (item.tag === 'SET BARU' ? ' sep' : '') + (/^SET \d/.test(String(item.tag || '')) ? ' setwin' : '');
               const side = item.type === 'A' || item.type === 'PENALTY_A' ? 'a' : item.type === 'B' || item.type === 'PENALTY_B' ? 'b' : '';
               const txt = String(item.text || '');
               const cut = txt.indexOf('): ');
@@ -1698,6 +1935,36 @@ footer.credit .credit-by::before{content:"";width:7px;height:7px;border-radius:5
         }
       }
 
+      /* Format pertandingan (tampilan): BEBAS = perilaku lama tanpa batas set.
+         Status selesai dihitung dari data set yang tersimpan (setResults), bukan dari tampilan. */
+      const FORMAT_LABEL = { BEBAS: 'Set bebas', DUA: '2 Set', BO3: 'Best of 3' };
+      function matchFormat() { const f = state.score.format; return f === 'DUA' || f === 'BO3' ? f : 'BEBAS'; }
+      function matchStatus() {
+        const f = matchFormat();
+        const list = getSetRecap().list;
+        const wa = list.filter(function (r) { return r.winner === 'A'; }).length, wb = list.length - wa;
+        let done = false, slots = 0;
+        if (f === 'DUA') { done = list.length >= 2; slots = 2; }
+        else if (f === 'BO3') { done = wa >= 2 || wb >= 2 || list.length >= 3; slots = (list.length >= 3 || (list.length === 2 && !done)) ? 3 : 2; }
+        return { format: f, done: done, slots: slots, wa: wa, wb: wb, winner: done ? (wa > wb ? 'A' : wb > wa ? 'B' : '') : '' };
+      }
+      function renderMatchFinish(ms, nameOf) {
+        const title = document.getElementById('setWinnerTitle');
+        const note = document.getElementById('setWinnerMatchNote');
+        const nextBtn = document.querySelector('#setWinnerModal [data-action="confirm-next-set"]');
+        const newBtn = document.getElementById('setWinnerNewMatchBtn');
+        if (!title || !note || !nextBtn || !newBtn) return;
+        title.textContent = ms.done ? 'Pertandingan Selesai!' : 'Set Selesai!';
+        nextBtn.classList.toggle('hidden', ms.done);
+        newBtn.classList.toggle('hidden', !ms.done);
+        note.classList.toggle('hidden', !ms.done);
+        note.className = 'match-note' + (ms.done ? '' : ' hidden') + (ms.winner === 'A' ? ' a' : ms.winner === 'B' ? ' b' : '');
+        note.innerHTML = ms.done
+          ? '<small>' + esc(FORMAT_LABEL[ms.format]) + ' • Hasil akhir</small><b>' + esc(nameOf('A')) + ' ' + ms.wa + ' – ' + ms.wb + ' ' + esc(nameOf('B')) + '</b>' +
+            '<span>' + (ms.winner ? esc(nameOf(ms.winner)) + ' memenangkan pertandingan' : 'Pertandingan berakhir seri') + '</span>'
+          : '';
+      }
+
       /* Posisi set di kotak hitam: "SET 2" + daftar pemenang set sebelumnya (warna merah = Pasangan A, biru = Pasangan B) */
       function renderBalakSetInfo() {
         const nowEl = document.getElementById('balakSetNow');
@@ -1710,10 +1977,26 @@ footer.credit .credit-by::before{content:"";width:7px;height:7px;border-radius:5
         const waiting = !!(last && last.open); // set baru selesai, belum lanjut set berikutnya
         const nameOf = function (k) { const t = k === 'A' ? s.teamA : s.teamB; return (t.name || '').trim() || (k === 'A' ? 'Pasangan A' : 'Pasangan B'); };
         const wa = list.filter(function (r) { return r.winner === 'A'; }).length, wb = list.length - wa;
-        nowEl.innerHTML = waiting
-          ? 'SET ' + list.length + ' <small>SELESAI</small>'
-          : 'SET ' + (list.length + 1) + (list.length ? ' <small>' + wa + '–' + wb + '</small>' : '');
-        nowEl.classList.toggle('done', waiting);
+        const ms = matchStatus();
+        if (ms.format === 'BEBAS') {
+          nowEl.innerHTML = waiting
+            ? 'SET ' + list.length + ' <small>SELESAI</small>'
+            : 'SET ' + (list.length + 1) + (list.length ? ' <small>' + wa + '–' + wb + '</small>' : '');
+        } else {
+          // Slot set mengikuti data: menang Merah / menang Biru / berjalan / belum dimainkan
+          let dots = '';
+          for (let i = 0; i < ms.slots; i++) {
+            const r = list[i];
+            const cls = r ? (r.winner === 'A' ? 'wa' : 'wb') : (!ms.done && !waiting && i === list.length ? 'run' : 'next');
+            dots += '<i class="sd ' + cls + '" title="Set ' + (i + 1) + '">' + (i + 1) + '</i>';
+          }
+          const lbl = ms.done ? 'SELESAI' : (waiting ? 'SET ' + list.length + ' SELESAI' : 'SET ' + (list.length + 1));
+          nowEl.innerHTML = '<span class="sl">' + lbl + '</span><span class="sdots">' + dots + '</span>' + (list.length ? '<small>' + wa + '–' + wb + '</small>' : '');
+        }
+        nowEl.classList.toggle('done', waiting || ms.done);
+        nowEl.classList.toggle('match-done', ms.done);
+        nowEl.classList.toggle('fmt', ms.format !== 'BEBAS');
+        renderMatchFinish(ms, nameOf);
         nowEl.title = list.length ? 'Kedudukan set: ' + nameOf('A') + ' ' + wa + ' – ' + wb + ' ' + nameOf('B') : 'Set pertama sedang berjalan';
         if (!list.length) { histEl.classList.add('hidden'); histEl.innerHTML = ''; return; }
         // Rekap skor per set (pindahan dari kartu Riwayat): Set • skor merah–biru • pemenang
@@ -1726,7 +2009,10 @@ footer.credit .credit-by::before{content:"";width:7px;height:7px;border-radius:5
         }).join('');
         if (rc.running) rows += '<div class="bs-row run"><span class="bs-set">Set ' + (list.length + 1) + '</span>' +
           '<span class="bs-sc"><b class="ra">' + rc.running.a + '</b><i>–</i><b class="rb">' + rc.running.b + '</b></span><span class="bs-win"><span class="bs-name">berjalan</span></span></div>';
-        histEl.innerHTML = '<div class="bs-title">Rekap Skor per Set</div><div class="bs-rows">' + rows + '</div>';
+        if (ms.done) rows += '<div class="bs-row final ' + (ms.winner === 'A' ? 'a' : ms.winner === 'B' ? 'b' : '') + '"><span class="bs-set">Hasil</span>' +
+          '<span class="bs-sc"><b class="ra' + (ms.winner === 'A' ? ' w' : '') + '">' + wa + '</b><i>–</i><b class="rb' + (ms.winner === 'B' ? ' w' : '') + '">' + wb + '</b></span>' +
+          '<span class="bs-win">' + (ms.winner ? '<i class="bs-dot"></i><span class="bs-name">' + esc(nameOf(ms.winner)) + ' menang</span>' : '<span class="bs-name">Seri</span>') + '</span></div>';
+        histEl.innerHTML = '<div class="bs-title">Rekap Skor per Set' + (ms.format !== 'BEBAS' ? ' • ' + FORMAT_LABEL[ms.format] : '') + '</div><div class="bs-rows">' + rows + '</div>';
         histEl.classList.remove('hidden');
         const sc = histEl.querySelector('.bs-rows');
         if (sc) sc.scrollTop = sc.scrollHeight; // set terbaru selalu terlihat
@@ -2700,6 +2986,13 @@ footer.credit .credit-by::before{content:"";width:7px;height:7px;border-radius:5
 
       document.addEventListener('change', function (e) {
         const target = e.target;
+        if (target && target.getAttribute('data-action') === 'change-format') {
+          const f = target.value;
+          state.score.format = (f === 'DUA' || f === 'BO3') ? f : 'BEBAS';
+          persistState();
+          renderScoreboard();
+          window.notifyToast('Format pertandingan: ' + (FORMAT_LABEL[state.score.format]) + '.', 'dark');
+        }
         if (target && target.getAttribute('data-action') === 'change-target') {
           const val = parseInt(target.value, 10) || 101;
           state.score.target = val;
