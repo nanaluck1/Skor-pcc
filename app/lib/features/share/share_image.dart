@@ -58,7 +58,7 @@ Future<void> shareMatch(
   final t = context.dx;
   final view = View.of(context);
   try {
-    final logo = await _loadLogo();
+    final logo = await loadShareLogo();
     final png = await renderWidgetToPng(
       ShareCard(state: state, rules: rules, names: names, date: d, logo: logo, colorA: t.nameBarA, colorB: t.nameBarB),
       view: view,
@@ -78,7 +78,7 @@ Future<void> shareMatch(
   }
 }
 
-Future<ui.Image> _loadLogo() async {
+Future<ui.Image> loadShareLogo() async {
   final data = await rootBundle.load('assets/brand/icon-app.png');
   final codec = await ui.instantiateImageCodec(data.buffer.asUint8List(), targetWidth: 160);
   return (await codec.getNextFrame()).image;

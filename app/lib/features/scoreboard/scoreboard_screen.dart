@@ -6,6 +6,8 @@ import '../../app/match_controller.dart';
 import '../../app/stores.dart';
 import '../../app/theme.dart';
 import '../../rules/rules.dart';
+import '../../turnamen/partai_screen.dart';
+import '../../turnamen/store.dart';
 import '../share/share_image.dart';
 import 'score_input_sheet.dart';
 import 'widgets.dart';
@@ -242,6 +244,22 @@ class _ScoreboardScreenState extends State<ScoreboardScreen> {
     ScaffoldMessenger.of(
       context,
     ).showSnackBar(const SnackBar(content: Text('Pertandingan disimpan ke Riwayat'), duration: Duration(seconds: 2)));
+    // Partai turnamen: langsung ke layar kirim hasil dengan skor set terisi.
+    final link = await TourStore.linkOf(c.id);
+    if (!mounted) return;
+    if (link != null) {
+      Navigator.of(context).pushReplacement(
+        MaterialPageRoute(
+          builder: (_) => KirimHasilScreen(
+            leagueId: link.leagueId,
+            matchId: link.matchId,
+            initial: setsFromRecap([for (final x in s.setRecap) (a: x.pointsA, b: x.pointsB)], 3),
+            fromScoreboard: true,
+          ),
+        ),
+      );
+      return;
+    }
     Navigator.of(context).pop();
   }
 

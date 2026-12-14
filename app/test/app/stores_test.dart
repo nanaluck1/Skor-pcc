@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart' show ThemeMode;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:skor_pcc/app/match_controller.dart';
 import 'package:skor_pcc/app/stores.dart';
@@ -51,28 +52,32 @@ void main() {
     expect(AppSettings.defaultTarget, 7);
   });
 
-  test('tema tersimpan dan langsung dipakai', () async {
-    AppSettings.themeId = DxTheme.malam.id;
-    await AppSettings.save();
-    AppSettings.themeId = DxTheme.klasik.id;
-    themeNotifier.value = DxTheme.klasik;
+  test('mode tampilan tersimpan; bawaan ikuti HP', () async {
     await AppSettings.load();
-    expect(AppSettings.themeId, 'malam');
-    expect(themeNotifier.value, same(DxTheme.malam));
-    expect(DxTheme.byId('tidak-ada'), same(DxTheme.pcc));
-    themeNotifier.value = DxTheme.klasik;
+    expect(AppSettings.themeMode, 'system');
+    expect(themeModeNotifier.value, ThemeMode.system);
+    AppSettings.themeMode = 'dark';
+    await AppSettings.save();
+    AppSettings.themeMode = 'light';
+    await AppSettings.load();
+    expect(AppSettings.themeMode, 'dark');
+    expect(themeModeNotifier.value, ThemeMode.dark);
+    AppSettings.themeMode = 'system';
+    AppSettings.applyTheme();
   });
 
-  test('warna pasangan tersimpan dan dipasang ke tema', () async {
-    AppSettings.themeId = DxTheme.duel.id;
+  test('warna pasangan tersimpan dan dipasang ke tema terang dan gelap', () async {
     AppSettings.paletteId = TeamPalette.emasPerak.id;
     await AppSettings.save();
     AppSettings.paletteId = TeamPalette.merahBiru.id;
     await AppSettings.load();
     expect(AppSettings.paletteId, 'emas-perak');
-    expect(themeNotifier.value.cardA, TeamPalette.emasPerak.a.strong);
+    expect(themeNotifier.value.cardScoreA, TeamPalette.emasPerak.a.deep);
+    expect(darkThemeNotifier.value.cardScoreA, TeamPalette.emasPerak.a.bright);
     expect(paletteNotifier.value.b.name, 'perak');
-    expect(DxTheme.klasik.withTeams(TeamPalette.merahBiru), same(DxTheme.klasik));
+    expect(DxTheme.pcc.withTeams(TeamPalette.merahBiru), same(DxTheme.pcc));
     expect(TeamPalette.byId('tidak-ada'), TeamPalette.merahBiru);
+    AppSettings.paletteId = TeamPalette.merahBiru.id;
+    AppSettings.applyTheme();
   });
 }

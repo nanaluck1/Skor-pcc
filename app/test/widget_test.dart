@@ -160,18 +160,22 @@ void main() {
     expect(find.widgetWithText(TextField, 'Merah'), findsOneWidget);
   });
 
-  testWidgets('ganti tema di Pengaturan langsung berubah', (tester) async {
+  testWidgets('tampilan Terang / Gelap / Ikuti HP di Pengaturan', (tester) async {
     tester.view.physicalSize = const Size(1080, 2400);
     tester.view.devicePixelRatio = 2.75;
     addTearDown(tester.view.reset);
-    addTearDown(() => themeNotifier.value = DxTheme.pcc);
+    addTearDown(() => themeModeNotifier.value = ThemeMode.system);
     await tester.pumpWidget(const SkorPccApp());
     await tester.pumpAndSettle();
     await tapText(tester, 'Pengaturan');
-    await tapText(tester, 'Arena');
-    final ctx = tester.element(find.text('Pengaturan').first);
-    expect(Theme.of(ctx).scaffoldBackgroundColor, DxTheme.arena.bg);
-    expect((await SharedPreferences.getInstance()).getString('pcc_set_theme'), 'arena');
+    expect(find.text('Ikuti HP'), findsOneWidget);
+    await tapText(tester, 'Gelap');
+    var ctx = tester.element(find.text('Pengaturan').first);
+    expect(Theme.of(ctx).scaffoldBackgroundColor, DxTheme.pccGelap.bg);
+    expect((await SharedPreferences.getInstance()).getString('pcc_set_theme_mode'), 'dark');
+    await tapText(tester, 'Terang');
+    ctx = tester.element(find.text('Pengaturan').first);
+    expect(Theme.of(ctx).scaffoldBackgroundColor, DxTheme.pcc.bg);
   });
 
   testWidgets('mode FKD (Balak 0–6) dari beranda', (tester) async {

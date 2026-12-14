@@ -9,7 +9,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:skor_pcc/app/match_controller.dart';
-import 'package:skor_pcc/app/stores.dart';
 import 'package:skor_pcc/app/theme.dart';
 import 'package:skor_pcc/features/new_match/new_match_screen.dart';
 import 'package:skor_pcc/features/scoreboard/scoreboard_screen.dart';
@@ -50,11 +49,12 @@ void main() {
     String name, {
     Size size = const Size(390, 844),
     Future<void> Function()? then,
+    bool dark = false,
   }) async {
     t.view.physicalSize = size * 3;
     t.view.devicePixelRatio = 3;
     addTearDown(t.view.reset);
-    await t.pumpWidget(MaterialApp(debugShowCheckedModeBanner: false, theme: buildTheme(), home: home));
+    await t.pumpWidget(MaterialApp(debugShowCheckedModeBanner: false, theme: buildTheme(dark ? DxTheme.pccGelap : DxTheme.pcc), home: home));
     await t.pumpAndSettle();
     await t.runAsync(() async {
       for (final e in find.byType(Image).evaluate()) {
@@ -79,6 +79,15 @@ void main() {
     final c = MatchController(sample(), const TeamNames(a: 'Hendra / Udin', b: 'Asep / Jajang'));
     await t.runAsync(() => c.save());
     await shot(t, const HomeScreen(), 'beranda');
+  });
+  testWidgets('beranda-gelap', (t) async {
+    final c = MatchController(sample(), const TeamNames(a: 'Hendra / Udin', b: 'Asep / Jajang'));
+    await t.runAsync(() => c.save());
+    await shot(t, const HomeScreen(), 'beranda-gelap', dark: true);
+  });
+  testWidgets('papan-gelap', (t) async {
+    final c = MatchController(sample(), const TeamNames(a: 'Hendra / Udin', b: 'Asep / Jajang'));
+    await shot(t, ScoreboardScreen(controller: c), 'papan-gelap', dark: true);
   });
   testWidgets('mulai', (t) async => shot(t, const NewMatchScreen(mode: GameMode.orado), 'mulai'));
   testWidgets('papan', (t) async {
@@ -112,8 +121,6 @@ void main() {
       },
     );
   });
-  // ignore: unused_local_variable
-  final _ = AppSettings.themeId;
 
   testWidgets('gambar share (render di luar layar)', (t) async {
     final m = Match.replay(RuleSet.orado(), const [

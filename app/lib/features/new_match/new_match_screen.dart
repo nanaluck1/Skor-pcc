@@ -4,14 +4,22 @@ import '../../app/match_controller.dart';
 import '../../app/stores.dart';
 import '../../app/theme.dart';
 import '../../rules/rules.dart';
+import '../../turnamen/api.dart';
+import '../../turnamen/store.dart';
 import '../scoreboard/scoreboard_screen.dart';
 
 /// Pilih mode (ORADO, PORDI, FKD, MANUAL) dan nama pasangan, lalu buka papan skor.
 class NewMatchScreen extends StatefulWidget {
-  const NewMatchScreen({super.key, this.mode = GameMode.orado});
+  const NewMatchScreen({super.key, this.mode = GameMode.orado, this.nameA, this.nameB, this.tourLink});
 
   /// Mode yang dipilih dari beranda.
   final GameMode mode;
+
+  /// Nama pasangan yang sudah terisi (partai turnamen).
+  final String? nameA, nameB;
+
+  /// Partai turnamen yang dimainkan; hasilnya bisa dikirim setelah selesai.
+  final TourLink? tourLink;
 
   @override
   State<NewMatchScreen> createState() => _NewMatchScreenState();
@@ -21,15 +29,80 @@ class _NewMatchScreenState extends State<NewMatchScreen> {
   late GameMode _mode = widget.mode;
   final _customTarget = TextEditingController();
   bool _usesBalak = true;
-  final _nameA = TextEditingController();
-  final _nameB = TextEditingController();
+  late final _nameA = TextEditingController(text: widget.nameA ?? '');
+  late final _nameB = TextEditingController(text: widget.nameB ?? '');
+  final _focusA = FocusNode();
+  final _focusB = FocusNode();
   List<String> _players = const [];
+
+  /// Daftar Pemain bersama (nama panggilan) dari server, disimpan di HP.
+  List<SharedPlayer> _shared = const [];
+
+  /// Kolom nama yang terakhir disentuh: saran pemain mengisi kolom ini.
+  bool _editingB = false;
 
   @override
   void initState() {
     super.initState();
     PlayerStore.list().then((p) {
       if (mounted) setState(() => _players = p);
+    });
+    TourStore.cachedPlayers()
+        .then((p) {
+          if (mounted) setState(() => _shared = p);
+          return TourStore.syncPlayers();
+        })
+        .then((p) {
+          if (mounted) setState(() => _shared = p);
+        });
+    for (final (f, isB) in [(_focusA, false), (_focusB, true)]) {
+      f.addListener(() {
+        if (f.hasFocus) setState(() => _editingB = isB);
+      });
+    }
+  }
+
+  TextEditingController get _target => _editingB ? _nameB : _nameA;
+
+  /// Potongan nama yang sedang diketik (setelah "/" terakhir).
+  String get _token {
+    final x = _target.text;
+    final i = x.lastIndexOf('/');
+    return (i < 0 ? x : x.substring(i + 1)).trim().toLowerCase();
+  }
+
+  /// Saran dari Daftar Pemain untuk potongan yang sedang diketik.
+  List<String> get _suggestions {
+    final q = _token;
+    final taken = {
+      for (final part in [..._nameA.text.split('/'), ..._nameB.text.split('/')]) part.trim().toLowerCase(),
+    }..remove(q);
+    final names = _shared.map((p) => p.nama).where((n) => !taken.contains(n.toLowerCase()));
+    if (q.isEmpty) return names.take(12).toList();
+    final starts = names.where((n) => n.toLowerCase().startsWith(q));
+    final contains = names.where((n) => !n.toLowerCase().startsWith(q) && n.toLowerCase().contains(q));
+    return [...starts, ...contains].take(12).toList();
+  }
+
+  /// Ganti potongan yang sedang diketik dengan nama pemain; pemain kedua dipisah "/".
+  void _useShared(String name) {
+    final c = _target;
+    final x = c.text;
+    final i = x.lastIndexOf('/');
+    final head = i < 0 ? '' : '${x.substring(0, i).trimRight()} / ';
+    final complete = i >= 0;
+    final text = complete ? '$head$name' : '$name / ';
+    setState(() {
+      c.value = TextEditingValue(
+        text: text,
+        selection: TextSelection.collapsed(offset: text.length),
+      );
+      if (complete && !_editingB && _nameB.text.trim().isEmpty) {
+        _editingB = true;
+        _focusB.requestFocus();
+      } else {
+        (_editingB ? _focusB : _focusA).requestFocus();
+      }
     });
   }
 
@@ -55,6 +128,8 @@ class _NewMatchScreenState extends State<NewMatchScreen> {
     _customTarget.dispose();
     _nameA.dispose();
     _nameB.dispose();
+    _focusA.dispose();
+    _focusB.dispose();
     super.dispose();
   }
 
@@ -81,8 +156,12 @@ class _NewMatchScreenState extends State<NewMatchScreen> {
     await PlayerStore.remember([_nameA.text, _nameB.text]);
     if (!mounted) return;
     final rules = _mode == GameMode.manual ? RuleSet(target: t!, usesBalak: _usesBalak) : RuleSet.forMode(_mode);
-    final controller = MatchController(Match.start(rules), TeamNames(a: _nameA.text.trim(), b: _nameB.text.trim()))
+    String clean(String s) => s.trim().replaceAll(RegExp(r'\s*/\s*$'), '').replaceAll(RegExp(r'\s*/\s*'), ' / ');
+    final controller = MatchController(Match.start(rules), TeamNames(a: clean(_nameA.text), b: clean(_nameB.text)))
       ..save();
+    final link = widget.tourLink;
+    if (link != null) await TourStore.link(controller.id, link);
+    if (!mounted) return;
     Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => ScoreboardScreen(controller: controller)));
   }
 
@@ -91,12 +170,19 @@ class _NewMatchScreenState extends State<NewMatchScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Pertandingan baru')),
+      appBar: AppBar(title: Text(widget.tourLink == null ? 'Pertandingan baru' : 'Partai turnamen')),
       body: SafeArea(
         top: false,
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
+            if (widget.tourLink != null) ...[
+              Text(
+                widget.tourLink!.label,
+                style: TextStyle(color: context.dx.accentText, fontWeight: FontWeight.w700),
+              ),
+              const SizedBox(height: 16),
+            ],
             const _Label('Mode'),
             SegmentedButton<GameMode>(
               showSelectedIcon: false,
@@ -131,6 +217,8 @@ class _NewMatchScreenState extends State<NewMatchScreen> {
             const _Label('Nama pasangan (boleh dikosongkan)'),
             TextField(
               controller: _nameA,
+              focusNode: _focusA,
+              onChanged: (_) => setState(() {}),
               textCapitalization: TextCapitalization.words,
               decoration: InputDecoration(
                 border: OutlineInputBorder(),
@@ -141,6 +229,8 @@ class _NewMatchScreenState extends State<NewMatchScreen> {
             const SizedBox(height: 12),
             TextField(
               controller: _nameB,
+              focusNode: _focusB,
+              onChanged: (_) => setState(() {}),
               textCapitalization: TextCapitalization.words,
               decoration: InputDecoration(
                 border: OutlineInputBorder(),
@@ -148,6 +238,26 @@ class _NewMatchScreenState extends State<NewMatchScreen> {
                 prefixIcon: Icon(Icons.circle, color: context.dx.teamB),
               ),
             ),
+            if (_shared.isNotEmpty && (_focusA.hasFocus || _focusB.hasFocus) && _suggestions.isNotEmpty) ...[
+              const SizedBox(height: 12),
+              Text(
+                'Daftar Pemain PCC → pasangan ${_editingB ? 'B' : 'A'} (pisahkan 2 pemain dengan "/")',
+                style: TextStyle(color: context.dx.muted, fontSize: 12),
+              ),
+              const SizedBox(height: 4),
+              Wrap(
+                spacing: 6,
+                runSpacing: 0,
+                children: [
+                  for (final p in _suggestions)
+                    ActionChip(
+                      avatar: const Icon(Icons.person, size: 16),
+                      label: Text(p),
+                      onPressed: () => _useShared(p),
+                    ),
+                ],
+              ),
+            ],
             if (_players.isNotEmpty) ...[
               const SizedBox(height: 12),
               Text('Nama tersimpan (ketuk untuk memakai)', style: TextStyle(color: context.dx.muted, fontSize: 12)),
