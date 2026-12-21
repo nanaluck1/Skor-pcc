@@ -97,6 +97,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
               value: AppSettings.haptics,
               onChanged: (v) => _set(() => AppSettings.haptics = v),
             ),
+            SwitchListTile(
+              title: const Text('Countdown ${AppSettings.turnTimerSeconds} detik (ORADO)'),
+              subtitle: const Text('Waktu tiap langkah pemain. Wasit menekan Reset setiap giliran berganti'),
+              value: AppSettings.turnTimer,
+              onChanged: (v) => _set(() => AppSettings.turnTimer = v),
+            ),
             const Divider(),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),

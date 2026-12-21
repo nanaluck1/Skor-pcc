@@ -9,9 +9,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:skor_pcc/app/match_controller.dart';
+import 'package:skor_pcc/app/stores.dart';
 import 'package:skor_pcc/app/theme.dart';
 import 'package:skor_pcc/features/new_match/new_match_screen.dart';
 import 'package:skor_pcc/features/scoreboard/scoreboard_screen.dart';
+import 'package:skor_pcc/features/scoreboard/turn_timer.dart';
 import 'package:skor_pcc/features/share/share_image.dart';
 import 'package:skor_pcc/main.dart';
 import 'package:skor_pcc/rules/rules.dart';
@@ -54,7 +56,13 @@ void main() {
     t.view.physicalSize = size * 3;
     t.view.devicePixelRatio = 3;
     addTearDown(t.view.reset);
-    await t.pumpWidget(MaterialApp(debugShowCheckedModeBanner: false, theme: buildTheme(dark ? DxTheme.pccGelap : DxTheme.pcc), home: home));
+    await t.pumpWidget(
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: buildTheme(dark ? DxTheme.pccGelap : DxTheme.pcc),
+        home: home,
+      ),
+    );
     await t.pumpAndSettle();
     await t.runAsync(() async {
       for (final e in find.byType(Image).evaluate()) {
@@ -104,6 +112,44 @@ void main() {
   testWidgets('layar', (t) async {
     final c = MatchController(sample(), const TeamNames(a: 'Hendra / Udin', b: 'Asep / Jajang'));
     await shot(t, ScoreboardScreen(controller: c), 'layar', size: const Size(844, 390));
+  });
+  group('countdown', () {
+    var clock = DateTime(2026, 12, 21, 20);
+    setUp(() {
+      AppSettings.turnTimer = true;
+      TurnTimerState.now = () => clock;
+    });
+    tearDown(() {
+      AppSettings.turnTimer = false;
+      TurnTimerState.now = DateTime.now;
+    });
+    Future<void> run(WidgetTester t, int seconds) async {
+      await t.tap(find.byKey(const Key('turnTimerReset')));
+      clock = clock.add(Duration(seconds: seconds));
+      await t.pump(const Duration(milliseconds: 250));
+      await t.pump(const Duration(milliseconds: 400));
+    }
+
+    for (final (name, size, secs) in [
+      ('papan-countdown', const Size(390, 844), 8),
+      ('papan-countdown-habis', const Size(390, 844), 31),
+      ('layar-countdown', const Size(844, 390), 23),
+      ('layar-countdown-habis', const Size(844, 390), 40),
+      ('layar-kecil-countdown', const Size(740, 360), 3),
+    ]) {
+      testWidgets(name, (t) async {
+        final c = MatchController(sample(), const TeamNames(a: 'Hendra / Udin', b: 'Asep / Jajang'));
+        await shot(
+          t,
+          ScoreboardScreen(controller: c),
+          name,
+          size: size,
+          then: () => run(t, secs),
+        );
+        clock = clock.add(const Duration(minutes: 1));
+        await t.pump(const Duration(seconds: 2));
+      });
+    }
   });
   testWidgets('pelanggaran', (t) async {
     final c = MatchController(sample(), const TeamNames(a: 'Hendra / Udin', b: 'Asep / Jajang'));
