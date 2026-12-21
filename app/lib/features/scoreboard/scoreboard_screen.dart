@@ -10,6 +10,7 @@ import '../../turnamen/partai_screen.dart';
 import '../../turnamen/store.dart';
 import '../share/share_image.dart';
 import 'score_input_sheet.dart';
+import 'turn_timer.dart';
 import 'widgets.dart';
 
 class ScoreboardScreen extends StatefulWidget {
@@ -267,6 +268,15 @@ class _ScoreboardScreenState extends State<ScoreboardScreen> {
     shareMatch(context, state: c.state, rules: c.rules, names: c.names);
   }
 
+  /// Countdown per langkah hanya untuk ORADO, bisa dinyalakan/dimatikan.
+  bool get _showTimer => AppSettings.turnTimer && c.rules.mode == GameMode.orado;
+
+  void _toggleTimer() {
+    setState(() => AppSettings.turnTimer = !AppSettings.turnTimer);
+    AppSettings.save();
+    _toast(AppSettings.turnTimer ? 'Countdown aktif' : 'Countdown dimatikan');
+  }
+
   Future<void> _toggleFullscreen() async {
     if (_fullscreen) {
       await _restoreSystemUi();
@@ -316,10 +326,20 @@ class _ScoreboardScreenState extends State<ScoreboardScreen> {
                       ),
                       PopupMenuButton<String>(
                         tooltip: 'Menu lain',
-                        onSelected: (v) => v == 'reset' ? _reset() : _showLog(),
-                        itemBuilder: (_) => const [
-                          PopupMenuItem(value: 'log', child: Text('Riwayat & rekap set')),
-                          PopupMenuItem(value: 'reset', child: Text('Reset')),
+                        onSelected: (v) => switch (v) {
+                          'reset' => _reset(),
+                          'timer' => _toggleTimer(),
+                          _ => _showLog(),
+                        },
+                        itemBuilder: (_) => [
+                          const PopupMenuItem(value: 'log', child: Text('Riwayat & rekap set')),
+                          if (c.rules.mode == GameMode.orado)
+                            CheckedPopupMenuItem(
+                              value: 'timer',
+                              checked: AppSettings.turnTimer,
+                              child: const Text('Countdown ${AppSettings.turnTimerSeconds} detik'),
+                            ),
+                          const PopupMenuItem(value: 'reset', child: Text('Reset')),
                         ],
                       ),
                     ],
@@ -342,7 +362,7 @@ class _ScoreboardScreenState extends State<ScoreboardScreen> {
     );
   }
 
-  Widget _status({bool vertical = false}) {
+  Widget _status({bool vertical = false, bool stone = true}) {
     final s = c.state;
     final setNo = s.teamA.sets + s.teamB.sets + (s.setOver ? 0 : 1);
     final info = Column(
@@ -391,7 +411,7 @@ class _ScoreboardScreenState extends State<ScoreboardScreen> {
           ? Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                if (c.rules.usesBalak) ...[BalakStone(value: s.balak, width: 48), const SizedBox(height: 10)],
+                if (c.rules.usesBalak && stone) ...[BalakStone(value: s.balak, width: 48), const SizedBox(height: 10)],
                 info,
               ],
             )
@@ -615,6 +635,7 @@ class _ScoreboardScreenState extends State<ScoreboardScreen> {
         children: [
           _status(),
           const SizedBox(height: 10),
+          if (_showTimer) ...[const TurnTimer(), const SizedBox(height: 10)],
           Expanded(
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -652,8 +673,18 @@ class _ScoreboardScreenState extends State<ScoreboardScreen> {
                 Expanded(child: _team(Team.a, big: true)),
                 const SizedBox(width: 10),
                 SizedBox(
-                  width: 170,
-                  child: Center(child: SingleChildScrollView(child: _status(vertical: true))),
+                  width: _showTimer ? 190 : 170,
+                  child: Center(
+                    child: SingleChildScrollView(
+                      child: Column(
+                        children: [
+                          // Dengan countdown, batu balak disembunyikan agar muat di layar mendatar.
+                          _status(vertical: true, stone: !_showTimer),
+                          if (_showTimer) ...[const SizedBox(height: 10), const TurnTimer(compact: true)],
+                        ],
+                      ),
+                    ),
+                  ),
                 ),
                 const SizedBox(width: 10),
                 Expanded(child: _team(Team.b, big: true)),

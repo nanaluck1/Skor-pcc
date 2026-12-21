@@ -102,10 +102,15 @@ abstract final class AppSettings {
   static const _targetKey = 'pcc_set_default_target';
   static const _modeKey = 'pcc_set_theme_mode';
   static const _paletteKey = 'pcc_set_team_colors';
+  static const _turnTimerKey = 'pcc_set_turn_timer';
 
   static bool keepScreenOn = true;
   static bool haptics = true;
   static int defaultTarget = 101;
+
+  /// Hitung mundur waktu per langkah di papan skor ORADO (bawaan mati).
+  static bool turnTimer = false;
+  static const turnTimerSeconds = 30;
 
   /// Nilai [defaultTarget] untuk mode Balak 0–6.
   static const balakCycleTarget = 0;
@@ -119,6 +124,7 @@ abstract final class AppSettings {
     keepScreenOn = prefs.getBool(_screenKey) ?? true;
     haptics = prefs.getBool(_hapticKey) ?? true;
     defaultTarget = prefs.getInt(_targetKey) ?? 101;
+    turnTimer = prefs.getBool(_turnTimerKey) ?? false;
     final m = prefs.getString(_modeKey);
     themeMode = m == 'light' || m == 'dark' ? m! : 'system';
     paletteId = prefs.getString(_paletteKey) ?? TeamPalette.merahBiru.id;
@@ -130,6 +136,7 @@ abstract final class AppSettings {
     await prefs.setBool(_screenKey, keepScreenOn);
     await prefs.setBool(_hapticKey, haptics);
     await prefs.setInt(_targetKey, defaultTarget);
+    await prefs.setBool(_turnTimerKey, turnTimer);
     await prefs.setString(_modeKey, themeMode);
     await prefs.setString(_paletteKey, paletteId);
   }

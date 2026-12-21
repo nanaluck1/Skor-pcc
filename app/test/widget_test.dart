@@ -2,7 +2,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:skor_pcc/app/match_controller.dart';
+import 'package:skor_pcc/app/stores.dart';
 import 'package:skor_pcc/app/theme.dart';
+import 'package:skor_pcc/features/scoreboard/turn_timer.dart';
 import 'package:skor_pcc/features/share/share_image.dart';
 import 'package:skor_pcc/main.dart';
 import 'package:skor_pcc/rules/rules.dart';
@@ -241,5 +243,55 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Gambar'), findsOneWidget);
     expect(find.text('Teks'), findsOneWidget);
+  });
+
+  testWidgets('countdown 30 detik ORADO: aktifkan, reset wasit, habis, matikan', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 2.75;
+    addTearDown(tester.view.reset);
+    var clock = DateTime(2026, 12, 21, 20);
+    TurnTimerState.now = () => clock;
+    addTearDown(() => TurnTimerState.now = DateTime.now);
+
+    await tester.pumpWidget(const SkorPccApp());
+    await tester.pumpAndSettle();
+    await tapText(tester, 'ORADO');
+    await tapText(tester, 'MULAI PERTANDINGAN');
+    expect(find.byType(TurnTimer), findsNothing);
+
+    // Aktifkan dari menu papan skor.
+    await tester.tap(find.byTooltip('Menu lain'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(CheckedPopupMenuItem<String>));
+    await tester.pumpAndSettle();
+    expect(find.byType(TurnTimer), findsOneWidget);
+    expect(find.text('TEKAN RESET UNTUK MULAI'), findsOneWidget);
+
+    // Wasit menekan Reset: waktu berjalan.
+    await tester.tap(find.byKey(const Key('turnTimerReset')));
+    await tester.pump();
+    clock = clock.add(const Duration(seconds: 12));
+    await tester.pump(const Duration(milliseconds: 250));
+    expect(find.text('18'), findsOneWidget);
+    expect(find.text('WAKTU LANGKAH'), findsOneWidget);
+
+    // Lewat 30 detik: waktu habis.
+    clock = clock.add(const Duration(seconds: 20));
+    await tester.pump(const Duration(milliseconds: 250));
+    expect(find.text('WAKTU HABIS'), findsOneWidget);
+
+    // Reset lagi: kembali 30.
+    await tester.tap(find.byKey(const Key('turnTimerReset')));
+    await tester.pump(const Duration(milliseconds: 250));
+    expect(find.text('WAKTU LANGKAH'), findsOneWidget);
+    expect(find.descendant(of: find.byType(TurnTimer), matching: find.text('30')), findsOneWidget);
+
+    // Matikan lagi; pengaturan tersimpan.
+    await tester.tap(find.byTooltip('Menu lain'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(CheckedPopupMenuItem<String>));
+    await tester.pumpAndSettle();
+    expect(find.byType(TurnTimer), findsNothing);
+    expect(AppSettings.turnTimer, isFalse);
   });
 }
